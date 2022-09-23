@@ -2,12 +2,18 @@
 
 int main()
 {
-	Registers* DebugOutput;
+	DeleteFileA("NewFile.txt");
+	HANDLE NewFile = CF::File::CffCreateFile("NewFile.txt");
 
-	CoreFunctions::Debug::PullRegisters(DebugOutput);
+	CF::File::CffWriteFile(NewFile, "Niggre");
 
-	printf("%p%s%u%s", DebugOutput->Rax, "\n", DebugOutput->Rax, "\n");
+	char* Storage = new char[GetFileSize(NewFile, NPTR)];
 
-	std::cout << "troilet" << std::endl;
+	DWORD BytesRead = 0;
+
+	std::cout << CF::File::CffReadFile(NewFile, Storage, sizeof(Storage) + 1, BytesRead) << std::endl;
+
+	std::cout << "Read " << BytesRead << std::endl;
+	std::cout << Storage << std::endl;
 	return 0;
 }

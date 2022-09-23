@@ -23,7 +23,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Core Functions\Core Functions.h" />
-    <ClInclude Include="Source\Malicious Acts\Malicious Acts.h" />
+    <ClInclude Include="Source\Hacker\Injector.h" />
+    <ClInclude Include="Source\Security\Security.h" />
     <ClInclude Include="Source\Translators\Assembly Translator\Assembly Translator.h" />
     <ClInclude Include="Source\Bytes Reader\Bytes Reader.h" />
     <ClInclude Include="Source\Main.h" />
@@ -129,6 +130,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

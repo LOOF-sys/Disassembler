@@ -6,6 +6,7 @@
 typedef unsigned long long QWORD, *PQWORD;
 
 #define NPTR nullptr
+#define ArraySize(array) sizeof(array) / sizeof(array[0])
 
 #if (defined _M_X64)
 #define _X64_ 1
@@ -47,12 +48,95 @@ public:
 	void* Edi = nullptr;
 	void* Esp = nullptr;
 	void* Ebp = nullptr;
+	Registers(void* Eax, void* Ebx, void* Ecx, void* Edx, void* Esi, void* Edi, void* Esp, void* Ebp)
+	{
+		this->Eax = Eax;
+		this->Ebx = Ebx;
+		this->Ecx = Ecx;
+		this->Edx = Edx;
+		this->Esi = Esi;
+		this->Edi = Edi;
+		this->Esp = Esp;
+		this->Ebp = Ebp;
+	}
 #endif
 
+};
+
+class cstring
+{
+public:
+	cstring(const char* string)
+	{
+		StringPointer = (void**)string;
+		Length = strlen(string);
+	}
+
+	cstring operator!=(const char* string)
+	{
+		CompareValue = strcmp((const char*)StringPointer, string);
+		return *this;
+	}
+
+	cstring operator+(const char* string)
+	{
+		char* array = new char[Length + strlen(string) + 1];
+		
+		for (QWORD i = 0; i < Length; i++)
+		{
+			array[i] = (char)((const char*)StringPointer)[i];
+		}
+
+		QWORD StringIndex = 0;
+		for (QWORD i = Length; i < Length + strlen(string); i++, StringIndex++)
+		{
+			array[i] = string[StringIndex];
+		}
+
+		std::cout << array << std::endl;
+
+		StringPointer = (void**)array;
+
+		Length = strlen(array);
+
+		return array;
+	}
+
+	// get the length of the stored string, arguments: none
+	QWORD length()
+	{
+		return Length;
+	}
+
+	// get the const char* directly from the class with this, arguments: none
+	const char* c_str()
+	{
+		return (const char*)StringPointer;
+	}
+
+	// get the char* directly from the class with this, arguments: none
+	char* noconstc_str()
+	{
+		return (char*)StringPointer;
+	}
+
+	// check the compare result (after doing a ==/!= operation), arguments: none
+	bool CompareResult()
+	{
+		return CompareValue;
+	}
+private:
+
+	bool CompareValue = false;
+	QWORD Length = 0;
+
+	// pointer to the main string array of the class
+	void** StringPointer = nullptr;
 };
 
 #include "Core Functions/Core Functions.h"
 #include "Bytes Reader/Bytes Reader.h"
 #include "Translators/Assembly Translator/Assembly Translator.h"
 #include "Translators/C++ Translator/C++ Translator.h"
-#include "Malicious Acts/Malicious Acts.h"
+#include "Security/Security.h"
+#include "Hacker/Injector.h"

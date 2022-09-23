@@ -9,6 +9,7 @@
     <ClInclude Include="Source\Translators\Assembly Translator\Assembly Translator.h" />
     <ClInclude Include="Source\Translators\C++ Translator\C++ Translator.h" />
     <ClInclude Include="Source\Core Functions\Core Functions.h" />
-    <ClInclude Include="Source\Malicious Acts\Malicious Acts.h" />
+    <ClInclude Include="Source\Security\Security.h" />
+    <ClInclude Include="Source\Hacker\Injector.h" />
   </ItemGroup>
 </Project>
