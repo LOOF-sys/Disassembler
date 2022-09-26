@@ -20,6 +20,13 @@ namespace CF
 			return FindFirstFileA(FileName, &FileConfiguration);
 		}
 
+		bool DoesFileExist(const char* FileName)
+		{
+			WIN32_FIND_DATAA FileConfig = {};
+
+			return (FindFirstFileA(FileName, &FileConfig) != INVALID_HANDLE_VALUE);
+		}
+
 		// reads the specified text from a file, arguments: [1] pass the file handle (in), [2] pass the storage for all the text to be placed into (in & out), [3] how many letters of text are you reading (in)
 		bool CffReadFile(HANDLE File, char* StorageForOutput, DWORD NumberOfBytesToRead, DWORD &BytesRead)
 		{

@@ -72,6 +72,14 @@ public:
 		Length = strlen(string);
 	}
 
+	cstring(char* string)
+	{
+		StringPointer = (void**)string;
+		Length = strlen(string);
+	}
+
+	~cstring() {};
+
 	cstring operator!=(const char* string)
 	{
 		CompareValue = strcmp((const char*)StringPointer, string);
@@ -82,13 +90,13 @@ public:
 	{
 		char* array = new char[Length + strlen(string) + 1];
 		
-		for (QWORD i = 0; i < Length; i++)
+		for (uint64_t i = 0; i < Length; i++)
 		{
 			array[i] = (char)((const char*)StringPointer)[i];
 		}
 
-		QWORD StringIndex = 0;
-		for (QWORD i = Length; i < Length + strlen(string); i++, StringIndex++)
+		uint64_t StringIndex = 0;
+		for (uint64_t i = Length; i < Length + strlen(string); i++, StringIndex++)
 		{
 			array[i] = string[StringIndex];
 		}
@@ -103,7 +111,7 @@ public:
 	}
 
 	// get the length of the stored string, arguments: none
-	QWORD length()
+	uint64_t length()
 	{
 		return Length;
 	}
@@ -112,6 +120,33 @@ public:
 	const char* c_str()
 	{
 		return (const char*)StringPointer;
+	}
+
+	char* nodirectoryjustfilename()
+	{
+		uint64_t LastBackslash = 0;
+		
+		const char* string = (const char*)StringPointer;
+
+		for (uint64_t i = 0; i < Length; i++)
+		{
+			if (string[i] == '\\')
+			{
+				LastBackslash = i;
+			}
+		}
+
+		++LastBackslash;
+
+		char* NewString = new char[(Length - LastBackslash) + 1];
+		QWORD NewStringIndex = 0;
+
+		for (uint64_t i = LastBackslash; i < Length; i++)
+		{
+			NewString[NewStringIndex++] = string[i];
+		}
+
+		return NewString;
 	}
 
 	// get the char* directly from the class with this, arguments: none
@@ -128,7 +163,7 @@ public:
 private:
 
 	bool CompareValue = false;
-	QWORD Length = 0;
+	uint64_t Length = 0;
 
 	// pointer to the main string array of the class
 	void** StringPointer = nullptr;
@@ -139,4 +174,5 @@ private:
 #include "Translators/Assembly Translator/Assembly Translator.h"
 #include "Translators/C++ Translator/C++ Translator.h"
 #include "Security/Security.h"
-#include "Hacker/Injector.h"
+#include "Hacker/Definitions.h"
+#include "Hacker/Hacker.h"

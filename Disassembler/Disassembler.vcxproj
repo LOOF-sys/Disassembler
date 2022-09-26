@@ -23,7 +23,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Core Functions\Core Functions.h" />
-    <ClInclude Include="Source\Hacker\Injector.h" />
+    <ClInclude Include="Source\Hacker\Definitions.h" />
+    <ClInclude Include="Source\Hacker\Hacker.h" />
     <ClInclude Include="Source\Security\Security.h" />
     <ClInclude Include="Source\Translators\Assembly Translator\Assembly Translator.h" />
     <ClInclude Include="Source\Bytes Reader\Bytes Reader.h" />
@@ -137,6 +138,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <UACExecutionLevel>RequireAdministrator</UACExecutionLevel>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
