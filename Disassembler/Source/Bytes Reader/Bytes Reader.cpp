@@ -1,9 +1,14 @@
+#include "..\Main.hpp"
+
+/*
+* FUNCTION DEFINITONS ARE IN "Bytes Reader.cpp" | Bytes Reader.cpp
+*/
+
 namespace BytesReader
 {
-	// this namespace contains functions used by the functions in "BytesReader" namespace
-	namespace InternalFunctions
-	{
-        void unsignedchar_tohex(unsigned char character, char directString[2] = {}) {
+    namespace InternalFunctions
+    {
+        void unsignedchar_tohex(unsigned char character, char* directString) {
             unsigned char Quotient = character;
             unsigned char Numbers[2] = {};
             char Reconstruct[2];
@@ -134,8 +139,8 @@ namespace BytesReader
         }
     }
 
-	void DisassembleFile()
-	{
-        
-	}
+    void DisassembleFile()
+    {
+
+    }
 }

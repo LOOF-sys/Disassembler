@@ -3,6 +3,10 @@
 #include <TlHelp32.h>
 #include <Psapi.h>
 
+#if (!defined __clang__)
+#error This project can only be compiled with clang
+#endif
+
 typedef unsigned long long QWORD, *PQWORD;
 
 #define NPTR nullptr
@@ -11,6 +15,13 @@ typedef unsigned long long QWORD, *PQWORD;
 #if (defined _M_X64)
 #define _X64_ 1
 #endif
+
+#pragma clang diagnostic ignored "-Wunused-variable"
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#pragma clang diagnostic ignored "-Winvalid-token-paste"
+#pragma clang diagnostic ignored "-W#warnings"
+#pragma clang diagnostic ignored "-Wmicrosoft-cast"
+#pragma clang diagnostic ignored "-W#warnings"
 
 class Registers
 {
@@ -169,10 +180,10 @@ private:
 	void** StringPointer = nullptr;
 };
 
-#include "Core Functions/Core Functions.h"
-#include "Bytes Reader/Bytes Reader.h"
-#include "Translators/Assembly Translator/Assembly Translator.h"
-#include "Translators/C++ Translator/C++ Translator.h"
-#include "Security/Security.h"
-#include "Hacker/Definitions.h"
-#include "Hacker/Hacker.h"
+#include "Core Functions/Core Functions.hpp"
+#include "Bytes Reader/Bytes Reader.hpp"
+#include "Translators/Assembly Translator/Assembly Translator.hpp"
+#include "Translators/C++ Translator/C++ Translator.hpp"
+#include "Security/Security.hpp"
+#include "Hacker/Definitions/Definitions.hpp"
+#include "Hacker/Hacker.hpp"

@@ -1,6 +1,11 @@
+/*
+* THIS HEADER HAS NO DEFINITONS CPP FILE, ALL DEFINITONS ARE DIRECTLY HERE
+*/
+
 // this namespace contains functions used for debugging, hijacking, dumping and compromising external processes, mainly used for unpacking/dumping other processes memory but in meme cases can be used to inject cheat dll's
 namespace Hacker
 {
+	// Injection methods for the Inject function
 	enum Method
 	{
 		LOADLIBRARYA,

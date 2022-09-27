@@ -19,17 +19,23 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Bytes Reader\Bytes Reader.cpp" />
+    <ClCompile Include="Source\Core Functions\Core Functions.cpp" />
+    <ClCompile Include="Source\Hacker\Definitions\Definitions.cpp" />
     <ClCompile Include="Source\Main.cpp" />
+    <ClCompile Include="Source\Security\Security.cpp" />
+    <ClCompile Include="Source\Translators\Assembly Translator\Assembly Translator.cpp" />
+    <ClCompile Include="Source\Translators\C++ Translator\C++ Translator.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Source\Core Functions\Core Functions.h" />
-    <ClInclude Include="Source\Hacker\Definitions.h" />
-    <ClInclude Include="Source\Hacker\Hacker.h" />
-    <ClInclude Include="Source\Security\Security.h" />
-    <ClInclude Include="Source\Translators\Assembly Translator\Assembly Translator.h" />
-    <ClInclude Include="Source\Bytes Reader\Bytes Reader.h" />
-    <ClInclude Include="Source\Main.h" />
-    <ClInclude Include="Source\Translators\C++ Translator\C++ Translator.h" />
+    <ClInclude Include="Source\Core Functions\Core Functions.hpp" />
+    <ClInclude Include="Source\Hacker\Definitions\Definitions.hpp" />
+    <ClInclude Include="Source\Hacker\Hacker.hpp" />
+    <ClInclude Include="Source\Security\Security.hpp" />
+    <ClInclude Include="Source\Translators\Assembly Translator\Assembly Translator.hpp" />
+    <ClInclude Include="Source\Bytes Reader\Bytes Reader.hpp" />
+    <ClInclude Include="Source\Main.hpp" />
+    <ClInclude Include="Source\Translators\C++ Translator\C++ Translator.hpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
