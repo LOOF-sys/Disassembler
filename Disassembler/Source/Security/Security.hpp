@@ -1,5 +1,5 @@
 /*
-* THIS HEADER HAS NO DEFINITONS CPP FILE, ALL DEFINITONS ARE DIRECTLY HERE
+* FUNCTION DEFINITIONS ARE IN "Security.cpp" | Security.cpp
 */
 
 // namespace that has security to protect the injector from debuggers & spoof it

@@ -33,6 +33,7 @@ namespace Hacker
 			{
 				if (wcscmp(ProcessEntry.szExeFile, ArrayProcessName))
 				{
+					
 					ProcessHandle = OpenProcess(PROCESS_ALL_ACCESS, false, ProcessEntry.th32ProcessID);
 					ProcessId = ProcessEntry.th32ProcessID;
 					CloseHandle(Snapshot);
@@ -213,9 +214,6 @@ namespace Hacker
 				if (FileSize < 0x1000)
 				{
 					// file too small
-					delete &FileSize;
-					delete &DLLSource;
-					delete[] DLLSource;
 					return false;
 				}
 
@@ -223,26 +221,17 @@ namespace Hacker
 				if (!DLLSource)
 				{
 					// file has no source somehow
-					delete &FileSize;
-					delete &DLLSource;
-					delete[] DLLSource;
 					return false;
 				}
 
 				if (!CF::File::CffReadFile(DLL, (char*)DLLSource, FileSize, *new DWORD(0)))
 				{
-					delete &FileSize;
-					delete &DLLSource;
-					delete[] DLLSource;
 					return false;
 				}
 
 				// [0x5A, 0x4D] = MZ when outputed as chars
 				if (((IMAGE_DOS_HEADER*)DLLSource)->e_magic != 0x5A4D)
 				{
-					delete &FileSize;
-					delete &DLLSource;
-					delete[] DLLSource;
 					return false;
 				}
 
@@ -253,12 +242,11 @@ namespace Hacker
 #if (defined _X64_)
 				if (OldFileHeader->Machine != IMAGE_FILE_MACHINE_AMD64)
 				{
-					delete &FileSize;
-					delete &DLLSource;
-					delete[] DLLSource;
 					std::cout << "Invalid file type" << std::endl;
 					return false;
 				}
+
+				/* Allocate DLL Size to process to inject the DLL into */
 
 				DLLBaseAddress = (BYTE*)VirtualAllocEx(ProcessHandle, (PVOID)OldOptionalHeader->ImageBase, OldOptionalHeader->SizeOfImage, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
 
@@ -268,9 +256,6 @@ namespace Hacker
 
 					if (!DLLBaseAddress)
 					{
-						delete& FileSize;
-						delete& DLLSource;
-						delete[] DLLSource;
 						return false;
 					}
 				}
@@ -280,6 +265,8 @@ namespace Hacker
 				ManualMapData.PLoadLibraryA = (Hacker::MM::LoadLibraryAFunction)GetProcAddress(Kernel32, "LoadLibraryA");
 				ManualMapData.PGetProcAddress = (Hacker::MM::GetProcAddressFunction)GetProcAddress(Kernel32, "GetProcAddress");
 
+				/* Map Sections & Headers */
+
 				SectionHeader = IMAGE_FIRST_SECTION(OldNtHeaders);
 
 				for (uint32_t i = 0; i < OldFileHeader->NumberOfSections; i++)
@@ -288,15 +275,60 @@ namespace Hacker
 					{
 						if (!WriteProcessMemory(ProcessHandle, DLLBaseAddress + SectionHeader->VirtualAddress, DLLSource + SectionHeader->PointerToRawData, SectionHeader->SizeOfRawData, NPTR))
 						{
-							delete& FileSize;
-							delete& DLLSource;
-							delete[] DLLSource;
 							std::cout << "Manual Map Failed [1]" << std::endl;
 							VirtualFreeEx(ProcessHandle, DLLBaseAddress, sizeof(DLLBaseAddress), MEM_RELEASE);
 							return false;
 						}
 					}
 				}
+
+				/* Load the DLL into memory */
+
+				memcpy(DLLSource, &ManualMapData, sizeof(ManualMapData));
+				
+				if (!WriteProcessMemory(ProcessHandle, DLLBaseAddress, DLLSource, 0x1000, NPTR))
+				{
+					std::cout << "Failed to write structure to memory [3]" << std::endl;
+					return false;
+				}
+
+				// allocate shellcode
+				PVOID Shellcode = VirtualAllocEx(ProcessHandle, NPTR, 0x1000, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+				if (!Shellcode)
+				{
+					std::cout << "Manual Map Memory Allocation Failed [2]" << std::endl;
+					VirtualFreeEx(ProcessHandle, DLLBaseAddress, sizeof(DLLBaseAddress), MEM_RELEASE);
+					return false;
+				}
+
+				// write shellcode
+				if (!WriteProcessMemory(ProcessHandle, Shellcode, Hacker::MM::ManualMapShellCode, 0x1000, NPTR))
+				{
+					std::cout << "Failed to execute shellcode [4]" << std::endl;
+					return false;
+				}
+
+				// execute shellcode
+				HANDLE Thread = CreateRemoteThread(ProcessHandle, NPTR, NULL, (PTHREAD_START_ROUTINE)Shellcode, DLLBaseAddress, NULL, NPTR);
+				if (!Thread)
+				{
+					std::cout << "Thread Invalid" << std::endl;
+					VirtualFreeEx(ProcessHandle, DLLBaseAddress, sizeof(DLLBaseAddress), MEM_RELEASE);
+					return false;
+				}
+
+				CloseHandle(Thread);
+
+				HMODULE Check = NULL;
+				while (!Check)
+				{
+					Hacker::MM::ManualMapData CheckedMM = {};
+					ReadProcessMemory(ProcessHandle, DLLBaseAddress, CheckedMM.ModuleHandle, sizeof(CheckedMM), NPTR);
+					Sleep(10);
+					Check = CheckedMM.ModuleHandle;
+				}
+
+				return true;
 
 #elif (defined _X86_)
 				if (OldFileHeader->Machine != IMAGE_FILE_MACHINE_I386)
@@ -307,8 +339,11 @@ namespace Hacker
 					std::cout << "Invalid file type" << std::endl;
 					return false;
 				}
+				return true;
 #endif
 			}
+
+			return false;
 		}
 
 	private:

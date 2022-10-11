@@ -7,10 +7,12 @@
 #error This project can only be compiled with clang
 #endif
 
+/* Key Definitions (line 10 -> 27) */
 typedef unsigned long long QWORD, *PQWORD;
 
 #define NPTR nullptr
 #define ArraySize(array) sizeof(array) / sizeof(array[0])
+#define NULLSPACE
 
 #if (defined _M_X64)
 #define _X64_ 1
@@ -22,6 +24,19 @@ typedef unsigned long long QWORD, *PQWORD;
 #pragma clang diagnostic ignored "-W#warnings"
 #pragma clang diagnostic ignored "-Wmicrosoft-cast"
 #pragma clang diagnostic ignored "-W#warnings"
+
+/* Console Color Definitions (line 29 -> 39) */
+#define CONSOLE_RED 12
+#define CONSOLE_GREEN 10
+#define CONSOLE_LIGHTBLUE 11
+#define CONSOLE_YELLOW 14
+#define CONSOLE_WHITE 15
+#define CONSOLE_VIOLET 13
+#define CONSOLE_BASECOLOR 7
+#define CONSOLE_DARKBLUE 9
+#define CONSOLE_DARKRED 4
+#define CONSOLE_DARKLIGHTBLUE 3
+#define CONSOLE_DARKLIGHTGREEN 2
 
 class Registers
 {
@@ -112,8 +127,6 @@ public:
 			array[i] = string[StringIndex];
 		}
 
-		std::cout << array << std::endl;
-
 		StringPointer = (void**)array;
 
 		Length = strlen(array);
@@ -149,7 +162,9 @@ public:
 
 		++LastBackslash;
 
-		char* NewString = new char[(Length - LastBackslash) + 1];
+		char* NewString = new char[(Length - LastBackslash)];
+		NewString[(Length - LastBackslash)] = '\0';
+
 		QWORD NewStringIndex = 0;
 
 		for (uint64_t i = LastBackslash; i < Length; i++)
@@ -187,3 +202,4 @@ private:
 #include "Security/Security.hpp"
 #include "Hacker/Definitions/Definitions.hpp"
 #include "Hacker/Hacker.hpp"
+#include "Deobfuscators/Themida/Themida.hpp"

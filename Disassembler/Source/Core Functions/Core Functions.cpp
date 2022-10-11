@@ -8,14 +8,33 @@ namespace CF
 {
 	namespace Efficient
 	{
-		void CloneCharArrayToAnother(char* ArrayToPullDataFrom, char* ArrayToRecieveInput, QWORD Array1Size, QWORD Array2Size)
+		void CloneCharArrayToAnother(char* ArrayToPullDataFrom, char* ArrayToRecieveInput, uint32_t Array1Size, uint32_t Array2Size)
 		{
-			for (QWORD i = 0; i < Array1Size && i < Array2Size; i++)
+			for (uint32_t i = 0; i < Array1Size && i < Array2Size; i++)
 			{
 				ArrayToRecieveInput[i] = ArrayToPullDataFrom[i];
 			}
 		}
 	}
+
+	namespace Console
+	{
+		bool SetTextColor(uint16_t ColorCode)
+		{
+			return SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), ColorCode);
+		}
+
+		bool print(char* Text, uint32_t TextLength)
+		{
+			return WriteConsoleA(GetStdHandle(STD_OUTPUT_HANDLE), Text, TextLength, new DWORD(0), NULL);
+		}
+
+		bool input(char* Message, uint32_t MessageLength, char* Input)
+		{
+			
+		}
+	}
+
 	namespace File
 	{
 		HANDLE GetFileInDirectory(const char* FileName, WIN32_FIND_DATAA& FileConfiguration)
@@ -23,16 +42,24 @@ namespace CF
 			return FindFirstFileA(FileName, &FileConfiguration);
 		}
 
+		HANDLE OpenFileAndRetrieveHandle(const char* FileName, OFSTRUCT &FileInfo)
+		{
+			return (HANDLE)(uint64_t)OpenFile(FileName, &FileInfo, OF_READWRITE);
+		}
+
 		bool DoesFileExist(const char* FileName)
 		{
 			WIN32_FIND_DATAA FileConfig = {};
 
-			return (FindFirstFileA(FileName, &FileConfig) != INVALID_HANDLE_VALUE);
+			HANDLE Return = FindFirstFileA(FileName, &FileConfig);
+
+			return (Return != INVALID_HANDLE_VALUE && Return > (PVOID)0);
 		}
 
-		bool CffReadFile(HANDLE File, char* StorageForOutput, DWORD NumberOfBytesToRead, DWORD& BytesRead)
+		bool CffReadFile(HANDLE File, char* StorageForOutput, uint32_t NumberOfBytesToRead, DWORD& BytesRead)
 		{
 			OVERLAPPED overlap = {};
+			
 			return ReadFile(File, StorageForOutput, NumberOfBytesToRead, &BytesRead, &overlap);
 		}
 

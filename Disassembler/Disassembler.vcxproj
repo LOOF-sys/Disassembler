@@ -21,6 +21,7 @@
   <ItemGroup>
     <ClCompile Include="Source\Bytes Reader\Bytes Reader.cpp" />
     <ClCompile Include="Source\Core Functions\Core Functions.cpp" />
+    <ClCompile Include="Source\Deobfuscators\Themida\Themida.cpp" />
     <ClCompile Include="Source\Hacker\Definitions\Definitions.cpp" />
     <ClCompile Include="Source\Main.cpp" />
     <ClCompile Include="Source\Security\Security.cpp" />
@@ -29,6 +30,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Core Functions\Core Functions.hpp" />
+    <ClInclude Include="Source\Deobfuscators\Themida\Themida.hpp" />
     <ClInclude Include="Source\Hacker\Definitions\Definitions.hpp" />
     <ClInclude Include="Source\Hacker\Hacker.hpp" />
     <ClInclude Include="Source\Security\Security.hpp" />
@@ -36,6 +38,9 @@
     <ClInclude Include="Source\Bytes Reader\Bytes Reader.hpp" />
     <ClInclude Include="Source\Main.hpp" />
     <ClInclude Include="Source\Translators\C++ Translator\C++ Translator.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="custom_startup.txt" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

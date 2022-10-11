@@ -8,6 +8,7 @@
     <ClCompile Include="Source\Translators\C++ Translator\C++ Translator.cpp" />
     <ClCompile Include="Source\Core Functions\Core Functions.cpp" />
     <ClCompile Include="Source\Bytes Reader\Bytes Reader.cpp" />
+    <ClCompile Include="Source\Deobfuscators\Themida\Themida.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Main.hpp" />
@@ -18,5 +19,9 @@
     <ClInclude Include="Source\Security\Security.hpp" />
     <ClInclude Include="Source\Hacker\Hacker.hpp" />
     <ClInclude Include="Source\Hacker\Definitions\Definitions.hpp" />
+    <ClInclude Include="Source\Deobfuscators\Themida\Themida.hpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="custom_startup.txt" />
   </ItemGroup>
 </Project>
