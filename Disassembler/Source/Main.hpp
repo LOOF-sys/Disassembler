@@ -38,31 +38,6 @@ typedef unsigned long long QWORD, *PQWORD;
 #define CONSOLE_DARKLIGHTBLUE 3
 #define CONSOLE_DARKLIGHTGREEN 2
 
-/* Commands | NOT = ! symbol | $ = $ symbol | DASH = - symbol */
-/*
-* CMD macros that start with $ are parent commands (there key commands that hold the entire tree of other options)
-* ! = Control Basic Disassembler features (settings, injection methods, etc)
-* $ = Disassembler internal features (dumping, disassembling, decompiling, deobfuscating, etc)
-* - = Cheat features (hooking functions, Injecting DLL's, hijacking processes, Loading Drivers, etc)
-*/
-
-#define $CMD_NOTSETTING "setting"
-/* setting options */
-#define CMD_SETTING_TEXTCOLOR "textcolor" // use windows keycodes
-
-
-#define $CMD_NOTCMDLINE "cmdline"
-/* cmdline options */
-#define CMD_CMDLINE_FORMAT "format"
-/* format options */
-#define CMD_CMDLINE_FORMAT_NORMAL "normal"
-#define CMD_CMDLINE_FORMAT_CROUDED "crouded"
-#define CMD_CMDLINE_FORMAT_USER "user"
-#define CMD_CMDLINE_FORMAT_CUSTOM "custom" // type out custom
-#define CMD_CMDLINE_COLOR "color" // use windows keycodes
-
-
-
 class Registers
 {
 public:
@@ -131,16 +106,19 @@ public:
 
 	~cstring() {};
 
-	cstring operator!=(char* string)
+	bool operator!=(char* string)
 	{
-		CompareValue = strcmp((const char*)StringPointer, string);
-		return *this;
+		return (const char*)StringPointer != string;
 	}
 
-	cstring operator==(char* string)
+	bool operator==(char* string)
 	{
-		CompareValue = !strcmp((const char*)StringPointer, string);
-		return *this;
+		return (const char*)StringPointer == string;
+	}
+
+	char operator[](uint64_t Index)
+	{
+		return (char)((const char*)StringPointer)[Index];
 	}
 
 	cstring operator+(char* string)
@@ -322,6 +300,60 @@ private:
 
 	// pointer to the main string array of the class
 	void** StringPointer = nullptr;
+};
+
+class CommandLine
+{
+public:
+	CommandLine(char* array)
+	{
+		cstring Cmd = "";
+
+		for (uint16_t i = 0; i < strlen(array); i++)
+		{
+			if (array[i] == '\0')
+			{
+				void** ReplacementEntries = new void* [CommandEntries + 1];
+
+				if (CommandEntries == 0)
+				{
+					++CommandEntries;
+					
+					ReplacementEntries[0] = (PVOID)Cmd.c_str();
+					Entries = ReplacementEntries;
+
+					delete[] ReplacementEntries;
+
+					Cmd = "";
+					continue;
+				}
+
+				for (uint32_t Entry = 0; Entry < (CommandEntries + 1); Entry++)
+				{
+					ReplacementEntries[Entry] = Entries[Entry];
+				}
+
+				++CommandEntries;
+
+				ReplacementEntries[CommandEntries] = (PVOID)Cmd.c_str();
+				Entries = ReplacementEntries;
+
+				delete[] ReplacementEntries;
+
+				Cmd = "";
+				continue;
+			}
+			Cmd = Cmd + array[i];
+		}
+	}
+
+	void* operator[](uint32_t Index)
+	{
+		return Entries[Index];
+	}
+private:
+	uint32_t CommandEntries = 0;
+	void** Entries = nullptr;
 };
 
 #include "Core Functions/Core Functions.hpp"

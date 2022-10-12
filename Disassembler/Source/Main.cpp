@@ -35,20 +35,11 @@ int main()
 	{
 		Cmd = CF::Console::Input(CommandMessage, strlen(CommandMessage));
 		
-		cstring FirstCmd = "";
-
-		for (uint16_t i = 0; i < strlen(Cmd); i++)
-		{
-			if (Cmd[i] == '\0')
-			{
-				break;
-			}
-			FirstCmd = FirstCmd + Cmd[i];
-		}
+		CommandLine NewCmd = Cmd;
 
 		if (Cmd[0] == '!')
 		{
-
+			//if (FirstCmd == "")
 		}
 		
 		if (Cmd[0] == '$')
