@@ -17,6 +17,85 @@ namespace CF
 		}
 	}
 
+	namespace CString
+	{
+		uint64_t tonumber(char* array, uint16_t arraySize)
+		{
+			uint16_t NumberPlace = 0;
+			uint64_t Reconstruct = 0;
+
+			for (int32_t i = arraySize; i > -1; i--, NumberPlace++)
+			{
+				//std::cout << NumberPlace << std::endl;
+				if (array[i] == '1')
+				{
+					Reconstruct = Reconstruct + (1 * pow(10, NumberPlace));
+					continue;
+				}
+
+				if (array[i] == '2')
+				{
+					Reconstruct = Reconstruct + (2 * pow(10, NumberPlace));
+					continue;
+				}
+
+				if (array[i] == '3')
+				{
+					Reconstruct = Reconstruct + (3 * pow(10, NumberPlace));
+					continue;
+				}
+
+				if (array[i] == '4')
+				{
+					Reconstruct = Reconstruct + (4 * pow(10, NumberPlace));
+					continue;
+				}
+
+				if (array[i] == '5')
+				{
+					Reconstruct = Reconstruct + (5 * pow(10, NumberPlace));
+					continue;
+				}
+
+				if (array[i] == '6')
+				{
+					Reconstruct = Reconstruct + (6 * pow(10, NumberPlace));
+					continue;
+				}
+
+				if (array[i] == '7')
+				{
+					Reconstruct = Reconstruct + (7 * pow(10, NumberPlace));
+					continue;
+				}
+
+				if (array[i] == '8')
+				{
+					Reconstruct = Reconstruct + (8 * pow(10, NumberPlace));
+					continue;
+				}
+
+				if (array[i] == '9')
+				{
+					Reconstruct = Reconstruct + (9 * pow(10, NumberPlace));
+					continue;
+				}
+
+				if (array[i] == '0')
+				{
+					continue;
+				}
+				else
+				{
+					// invalid size or not a number
+					return 0;
+				}
+			}
+
+			return Reconstruct;
+		}
+	}
+
 	namespace Console
 	{
 		bool SetTextColor(uint16_t ColorCode)
@@ -29,9 +108,25 @@ namespace CF
 			return WriteConsoleA(GetStdHandle(STD_OUTPUT_HANDLE), Text, TextLength, new DWORD(0), NULL);
 		}
 
-		bool input(char* Message, uint32_t MessageLength, char* Input)
+		char* Input(char* Message, uint32_t MessageLength)
 		{
-			
+			CF::Console::print(Message, MessageLength);
+
+			DWORD NumbersOfBytesRead = 0;
+
+			char Command[1000] = {};
+
+			if (!ReadConsoleA(GetStdHandle(STD_INPUT_HANDLE), Command, sizeof(Command), &NumbersOfBytesRead, NULL))
+			{
+				return "\0";
+			}
+
+			char* array = new char[NumbersOfBytesRead + 1];
+			array[NumbersOfBytesRead] = '\0';
+
+			CF::Efficient::CloneCharArrayToAnother(Command, array, sizeof(Command), NumbersOfBytesRead);
+
+			return array;
 		}
 	}
 

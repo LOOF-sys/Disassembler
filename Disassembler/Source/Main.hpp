@@ -38,6 +38,31 @@ typedef unsigned long long QWORD, *PQWORD;
 #define CONSOLE_DARKLIGHTBLUE 3
 #define CONSOLE_DARKLIGHTGREEN 2
 
+/* Commands | NOT = ! symbol | $ = $ symbol | DASH = - symbol */
+/*
+* CMD macros that start with $ are parent commands (there key commands that hold the entire tree of other options)
+* ! = Control Basic Disassembler features (settings, injection methods, etc)
+* $ = Disassembler internal features (dumping, disassembling, decompiling, deobfuscating, etc)
+* - = Cheat features (hooking functions, Injecting DLL's, hijacking processes, Loading Drivers, etc)
+*/
+
+#define $CMD_NOTSETTING "setting"
+/* setting options */
+#define CMD_SETTING_TEXTCOLOR "textcolor" // use windows keycodes
+
+
+#define $CMD_NOTCMDLINE "cmdline"
+/* cmdline options */
+#define CMD_CMDLINE_FORMAT "format"
+/* format options */
+#define CMD_CMDLINE_FORMAT_NORMAL "normal"
+#define CMD_CMDLINE_FORMAT_CROUDED "crouded"
+#define CMD_CMDLINE_FORMAT_USER "user"
+#define CMD_CMDLINE_FORMAT_CUSTOM "custom" // type out custom
+#define CMD_CMDLINE_COLOR "color" // use windows keycodes
+
+
+
 class Registers
 {
 public:
@@ -106,13 +131,19 @@ public:
 
 	~cstring() {};
 
-	cstring operator!=(const char* string)
+	cstring operator!=(char* string)
 	{
 		CompareValue = strcmp((const char*)StringPointer, string);
 		return *this;
 	}
 
-	cstring operator+(const char* string)
+	cstring operator==(char* string)
+	{
+		CompareValue = !strcmp((const char*)StringPointer, string);
+		return *this;
+	}
+
+	cstring operator+(char* string)
 	{
 		char* array = new char[Length + strlen(string) + 1];
 		
@@ -134,10 +165,108 @@ public:
 		return array;
 	}
 
+	cstring operator+(char character)
+	{
+		char* array = new char[Length + 1];
+
+		for (uint64_t i = 0; i < Length; i++)
+		{
+			array[i] = (char)((const char*)StringPointer)[i];
+		}
+
+		array[Length] = character;
+		array[Length + 1] = '\0';
+
+		StringPointer = (void**)array;
+
+		Length = strlen(array);
+
+		return array;
+	}
+
 	// get the length of the stored string, arguments: none
 	uint64_t length()
 	{
 		return Length;
+	}
+
+	// returns a number formatted version of the string if possible
+	uint64_t tonumber()
+	{
+		char* array = (char*)StringPointer;
+
+		uint16_t NumberPlace = 0;
+		uint64_t Reconstruct = 0;
+
+		for (int32_t i = Length; i > -1; i--, NumberPlace++)
+		{
+			//std::cout << NumberPlace << std::endl;
+			if (array[i] == '1')
+			{
+				Reconstruct = Reconstruct + (1 * pow(10, NumberPlace));
+				continue;
+			}
+
+			if (array[i] == '2')
+			{
+				Reconstruct = Reconstruct + (2 * pow(10, NumberPlace));
+				continue;
+			}
+
+			if (array[i] == '3')
+			{
+				Reconstruct = Reconstruct + (3 * pow(10, NumberPlace));
+				continue;
+			}
+
+			if (array[i] == '4')
+			{
+				Reconstruct = Reconstruct + (4 * pow(10, NumberPlace));
+				continue;
+			}
+
+			if (array[i] == '5')
+			{
+				Reconstruct = Reconstruct + (5 * pow(10, NumberPlace));
+				continue;
+			}
+
+			if (array[i] == '6')
+			{
+				Reconstruct = Reconstruct + (6 * pow(10, NumberPlace));
+				continue;
+			}
+
+			if (array[i] == '7')
+			{
+				Reconstruct = Reconstruct + (7 * pow(10, NumberPlace));
+				continue;
+			}
+
+			if (array[i] == '8')
+			{
+				Reconstruct = Reconstruct + (8 * pow(10, NumberPlace));
+				continue;
+			}
+
+			if (array[i] == '9')
+			{
+				Reconstruct = Reconstruct + (9 * pow(10, NumberPlace));
+				continue;
+			}
+
+			if (array[i] == '0')
+			{
+				continue;
+			}
+			else
+			{
+				// invalid size or not a number
+				return 0;
+			}
+		}
+
+		return Reconstruct;
 	}
 
 	// get the const char* directly from the class with this, arguments: none

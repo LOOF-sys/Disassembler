@@ -8,7 +8,13 @@ namespace CF
 	namespace Efficient
 	{
 		// this function does not take characters from one array and place them in the next, it clones them instead, arguments: [1] the array that you want characters to be pulled from (in), [2] the array that you want the cloned characters to go to (in & out)
-		void CloneCharArrayToAnother(char* ArrayToPullDataFrom, char* ArrayToRecieveInput, uint64_t Array1Size, uint64_t Array2Size);
+		void CloneCharArrayToAnother(char* ArrayToPullDataFrom, char* ArrayToRecieveInput, uint32_t Array1Size, uint32_t Array2Size);
+	}
+
+	namespace CString
+	{
+		// this function converts a string into a number, arguments: [1] string / char* / char[] to be converted into number (in), [2] the length/size of the string / char array
+		uint64_t tonumber(char* array, uint16_t arraySize);
 	}
 
 	namespace Console
@@ -16,8 +22,11 @@ namespace CF
 		// set the lines printed after this is called's text color to the specified, arguments: [1] pass the color code (in)
 		bool SetTextColor(uint16_t ColorCode);
 
-		// this function directly outputs to the console (strings only), arguments: [1] string to be outputted char* / char[] (in), [2] length/size of the array or chars
+		// this function directly outputs to the console (strings only), arguments: [1] string to be outputted char* / char[] (in), [2] length/size of the array or chars (in)
 		bool print(char* Text, uint32_t TextLength);
+
+		// this function is used to get input from the console (std::cin), arguments: [1] string / char* / char[] to store the command in (in & out), [2] the pre-allocated size of the string / char array (in)
+		char* Input(char* Message, uint32_t MessageLength);
 	}
 
 	namespace File

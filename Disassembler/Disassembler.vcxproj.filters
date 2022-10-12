@@ -21,7 +21,4 @@
     <ClInclude Include="Source\Hacker\Definitions\Definitions.hpp" />
     <ClInclude Include="Source\Deobfuscators\Themida\Themida.hpp" />
   </ItemGroup>
-  <ItemGroup>
-    <Text Include="custom_startup.txt" />
-  </ItemGroup>
 </Project>

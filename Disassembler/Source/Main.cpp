@@ -12,9 +12,10 @@ int main()
 	{
 		DWORD FileSize = (FileData.nFileSizeHigh) ? FileData.nFileSizeHigh : FileData.nFileSizeLow;
 
-		char* StartText = new char[FileSize + 2];
+		char* StartText = new char[FileSize + 3];
 		StartText[FileSize] = '\n';
-		StartText[FileSize + 1] = '\0';
+		StartText[FileSize + 1] = '\n';
+		StartText[FileSize + 2] = '\0';
 
 		CF::File::CffReadFile(IntroFile, StartText, FileSize, *new DWORD(0));
 
@@ -27,10 +28,38 @@ int main()
 		std::cout << "Credits file does not exist, skipping..." << std::endl;
 	}
 
-	char troilet[] = "yo bro";
-	char Command[512] = {};
-	//ReadConsoleA(GetStdHandle(STD_INPUT_HANDLE), Command, *new DWORD(0), NPTR, NULL);
-	
+	char* CommandMessage = "[Command] > ";
+	char* Cmd = nullptr;
 
+	while (true)
+	{
+		Cmd = CF::Console::Input(CommandMessage, strlen(CommandMessage));
+		
+		cstring FirstCmd = "";
+
+		for (uint16_t i = 0; i < strlen(Cmd); i++)
+		{
+			if (Cmd[i] == '\0')
+			{
+				break;
+			}
+			FirstCmd = FirstCmd + Cmd[i];
+		}
+
+		if (Cmd[0] == '!')
+		{
+
+		}
+		
+		if (Cmd[0] == '$')
+		{
+
+		}
+
+		if (Cmd[0] == '-')
+		{
+
+		}
+	}
 	return 0;
 }
