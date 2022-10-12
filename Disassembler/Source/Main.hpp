@@ -309,9 +309,9 @@ public:
 	{
 		cstring Cmd = "";
 
-		for (uint16_t i = 0; i < strlen(array); i++)
+		for (uint16_t i = 0; i < (strlen(array) + 1); i++)
 		{
-			if (array[i] == '\0')
+			if (array[i] == ' ' || i + 1 == strlen(array))
 			{
 				void** ReplacementEntries = new void* [CommandEntries + 1];
 
@@ -321,8 +321,6 @@ public:
 					
 					ReplacementEntries[0] = (PVOID)Cmd.c_str();
 					Entries = ReplacementEntries;
-
-					delete[] ReplacementEntries;
 
 					Cmd = "";
 					continue;
@@ -338,8 +336,6 @@ public:
 				ReplacementEntries[CommandEntries] = (PVOID)Cmd.c_str();
 				Entries = ReplacementEntries;
 
-				delete[] ReplacementEntries;
-
 				Cmd = "";
 				continue;
 			}
@@ -347,9 +343,14 @@ public:
 		}
 	}
 
-	void* operator[](uint32_t Index)
+	char* operator[](uint32_t Index)
 	{
-		return Entries[Index];
+		return (char*)Entries[Index];
+	}
+
+	uint32_t GetCommandEntries()
+	{
+		return CommandEntries;
 	}
 private:
 	uint32_t CommandEntries = 0;

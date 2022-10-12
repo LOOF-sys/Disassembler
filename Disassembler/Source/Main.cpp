@@ -37,6 +37,10 @@ int main()
 		
 		CommandLine NewCmd = Cmd;
 
+		std::cout << NewCmd.GetCommandEntries() << " " << std::endl;
+
+		CF::Console::print(NewCmd[1], strlen(NewCmd[1]));
+
 		if (Cmd[0] == '!')
 		{
 			//if (FirstCmd == "")
