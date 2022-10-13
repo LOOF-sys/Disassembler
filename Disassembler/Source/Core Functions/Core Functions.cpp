@@ -94,6 +94,32 @@ namespace CF
 
 			return Reconstruct;
 		}
+
+		void RemoveNewLines(char* array, uint64_t arraySize)
+		{
+			for (uint64_t i = 0; i < arraySize; i++)
+			{
+				if (array[i] == '\n')
+				{
+					array[i] = '\0';
+				}
+			}
+		}
+
+		uint64_t length(char* array)
+		{
+			for (uint64_t i = 0; NULLSPACE; i++)
+			{
+				if (array[i] == '\0')
+				{
+					return i - 1;
+				}
+				if (i > 0xfffffffffffff)
+				{
+					return 0;
+				}
+			}
+		}
 	}
 
 	namespace Console

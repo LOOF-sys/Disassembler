@@ -108,12 +108,12 @@ public:
 
 	bool operator!=(char* string)
 	{
-		return (const char*)StringPointer != string;
+		return strcmp((const char*)StringPointer, string);
 	}
 
 	bool operator==(char* string)
 	{
-		return (const char*)StringPointer == string;
+		return !strcmp((const char*)StringPointer, string);
 	}
 
 	char operator[](uint64_t Index)
@@ -300,6 +300,17 @@ public:
 		return (char*)StringPointer;
 	}
 
+	void RemoveNewLines()
+	{
+		for (uint32_t i = 0; i < Length; i++)
+		{
+			if ((char)((char*)StringPointer)[i] == '\n')
+			{
+				((char*)StringPointer)[i] = '\0';
+			}
+		}
+	}
+
 	void clear()
 	{
 		StringPointer = (void**)"";
@@ -349,6 +360,12 @@ public:
 
 				continue;
 			}
+
+			if (array[i] == (char)13)
+			{
+				continue;
+			}
+
 			Cmd = Cmd + array[i];
 		}
 	}

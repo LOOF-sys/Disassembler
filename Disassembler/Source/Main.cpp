@@ -34,15 +34,44 @@ int main()
 	while (true)
 	{
 		Cmd = CF::Console::Input(CommandMessage, strlen(CommandMessage));
-		char Commands[1000] = {};
 
-		CommandLine NewCmd = Cmd;
+		CF::CString::RemoveNewLines(Cmd, strlen(Cmd));
 
-		CF::Console::print(NewCmd[1], strlen(NewCmd[1]));
+		CommandLine Commands = Cmd;
 
 		if (Cmd[0] == '!')
 		{
-			//if (FirstCmd == "")
+			if (!strcmp(Commands[0],"!set"))
+			{	
+				if (!strcmp(Commands[1], "cmdline"))
+				{
+					if (!strcmp(Commands[2], "color"))
+					{
+						uint64_t Code = 0;
+						Code = CF::CString::tonumber(Commands[3], CF::CString::length(Commands[3]));
+
+						if (Code == 0)
+						{
+							continue;
+						}
+
+						CF::Console::SetTextColor(Code);
+						continue;
+					}
+
+					if (!strcmp(Commands[2], "line"))
+					{
+						char* NewCommandMessage = new char[CF::CString::length(Commands[3]) + 1];
+						NewCommandMessage = Commands[3];
+
+						CommandMessage = NewCommandMessage;
+
+						continue;
+					}
+
+					continue;
+				}
+			}
 		}
 		
 		if (Cmd[0] == '$')

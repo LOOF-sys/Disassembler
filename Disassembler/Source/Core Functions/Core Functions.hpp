@@ -15,6 +15,12 @@ namespace CF
 	{
 		// this function converts a string into a number, arguments: [1] string / char* / char[] to be converted into number (in), [2] the length/size of the string / char array
 		uint64_t tonumber(char* array, uint16_t arraySize);
+
+		// this function removes the "\n" character from string arrays and replaces it with a terminate character "\0", arguments: [1] the string / char array that yo want to have no lines (in & out), [2] the array size / length (in)
+		void RemoveNewLines(char* array, uint64_t arraySize);
+
+		// this function gets the length of the string based off of where the terminated string character is, arguments: [1] string / char array to get the size from (in)
+		uint64_t length(char* array);
 	}
 
 	namespace Console
