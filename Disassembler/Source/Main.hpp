@@ -162,6 +162,18 @@ public:
 		return array;
 	}
 
+	void operator=(const char* string)
+	{
+		StringPointer = (void**)string;
+		Length = strlen(string);
+	}
+
+	void operator=(char* string)
+	{
+		StringPointer = (void**)string;
+		Length = strlen(string);
+	}
+
 	// get the length of the stored string, arguments: none
 	uint64_t length()
 	{
@@ -288,73 +300,17 @@ public:
 		return (char*)StringPointer;
 	}
 
-	// check the compare result (after doing a ==/!= operation), arguments: none
-	bool CompareResult()
+	void clear()
 	{
-		return CompareValue;
+		StringPointer = (void**)"";
+		Length = 0;
 	}
 private:
 
-	bool CompareValue = false;
 	uint64_t Length = 0;
 
 	// pointer to the main string array of the class
 	void** StringPointer = nullptr;
-};
-
-class CommandLine
-{
-public:
-	CommandLine(char* array)
-	{
-		cstring Cmd = "";
-
-		for (uint16_t i = 0; i < (strlen(array) + 1); i++)
-		{
-			if (array[i] == ' ' || i + 1 == strlen(array))
-			{
-				void** ReplacementEntries = new void* [CommandEntries + 1];
-
-				if (CommandEntries == 0)
-				{
-					++CommandEntries;
-					
-					ReplacementEntries[0] = (PVOID)Cmd.c_str();
-					Entries = ReplacementEntries;
-
-					Cmd = "";
-					continue;
-				}
-
-				for (uint32_t Entry = 0; Entry < (CommandEntries + 1); Entry++)
-				{
-					ReplacementEntries[Entry] = Entries[Entry];
-				}
-
-				++CommandEntries;
-
-				ReplacementEntries[CommandEntries] = (PVOID)Cmd.c_str();
-				Entries = ReplacementEntries;
-
-				Cmd = "";
-				continue;
-			}
-			Cmd = Cmd + array[i];
-		}
-	}
-
-	char* operator[](uint32_t Index)
-	{
-		return (char*)Entries[Index];
-	}
-
-	uint32_t GetCommandEntries()
-	{
-		return CommandEntries;
-	}
-private:
-	uint32_t CommandEntries = 0;
-	void** Entries = nullptr;
 };
 
 #include "Core Functions/Core Functions.hpp"
@@ -365,3 +321,49 @@ private:
 #include "Hacker/Definitions/Definitions.hpp"
 #include "Hacker/Hacker.hpp"
 #include "Deobfuscators/Themida/Themida.hpp"
+
+class CommandLine
+{
+public:
+	CommandLine(char* array)
+	{
+		cstring Cmd = "";
+
+		ArrayAddress = VirtualAlloc(NULL, 800, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+		
+		for (uint32_t i = 0; i < (strlen(array) + 1); i++)
+		{
+			if (array[i] == ' ' || i + 1 == strlen(array))
+			{
+				// for some reason this keeps writing over itself, SAM DEBUG THIS!!!!!!!!!!
+				char* Segment = new char[Cmd.length() + 1];
+
+				CF::Efficient::CloneCharArrayToAnother(Cmd.noconstc_str(), Segment, Cmd.length(), Cmd.length());
+
+				memmove((void*)((uint64_t)ArrayAddress + (uint64_t)(8 * CommandEntries)), &Segment, 8);
+
+				Cmd.clear();
+
+				++CommandEntries;
+
+				continue;
+			}
+			Cmd = Cmd + array[i];
+		}
+	}
+
+	char* operator[](uint32_t Index)
+	{
+		char* array = nullptr;
+		memcpy(&array, (void*)((uint64_t)ArrayAddress + (int64_t)(8 * Index)), 8);
+		return array;
+	}
+
+	uint32_t GetCommandEntries()
+	{
+		return CommandEntries;
+	}
+private:
+	uint32_t CommandEntries = 0;
+	void* ArrayAddress = nullptr;
+};

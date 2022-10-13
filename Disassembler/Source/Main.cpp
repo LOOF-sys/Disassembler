@@ -34,10 +34,9 @@ int main()
 	while (true)
 	{
 		Cmd = CF::Console::Input(CommandMessage, strlen(CommandMessage));
-		
-		CommandLine NewCmd = Cmd;
+		char Commands[1000] = {};
 
-		std::cout << NewCmd.GetCommandEntries() << " " << std::endl;
+		CommandLine NewCmd = Cmd;
 
 		CF::Console::print(NewCmd[1], strlen(NewCmd[1]));
 
