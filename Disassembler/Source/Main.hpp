@@ -284,7 +284,7 @@ public:
 		char* NewString = new char[(Length - LastBackslash)];
 		NewString[(Length - LastBackslash)] = '\0';
 
-		QWORD NewStringIndex = 0;
+		uint64_t NewStringIndex = 0;
 
 		for (uint64_t i = LastBackslash; i < Length; i++)
 		{
@@ -329,18 +329,19 @@ public:
 	{
 		cstring Cmd = "";
 
-		ArrayAddress = VirtualAlloc(NULL, 800, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
-		
 		for (uint32_t i = 0; i < (strlen(array) + 1); i++)
 		{
-			if (array[i] == ' ' || i + 1 == strlen(array))
+			if (array[i] == ' ' || i == strlen(array))
 			{
-				// for some reason this keeps writing over itself, SAM DEBUG THIS!!!!!!!!!!
-				char* Segment = new char[Cmd.length() + 1];
+				char* string = new char[Cmd.length() + 1];
 
-				CF::Efficient::CloneCharArrayToAnother(Cmd.noconstc_str(), Segment, Cmd.length(), Cmd.length());
+				CF::Efficient::CloneCharArrayToAnother(Cmd.noconstc_str(), string, Cmd.length(), Cmd.length());
 
-				memmove((void*)((uint64_t)ArrayAddress + (uint64_t)(8 * CommandEntries)), &Segment, 8);
+				PVOID Segment = VirtualAlloc(NULL, Cmd.length() + 1, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+
+				memcpy(Segment, string, Cmd.length());
+
+				AddressesArray[CommandEntries] = (uint64_t)Segment;
 
 				Cmd.clear();
 
@@ -354,9 +355,7 @@ public:
 
 	char* operator[](uint32_t Index)
 	{
-		char* array = nullptr;
-		memcpy(&array, (void*)((uint64_t)ArrayAddress + (int64_t)(8 * Index)), 8);
-		return array;
+		return (char*)(PVOID)AddressesArray[Index];
 	}
 
 	uint32_t GetCommandEntries()
@@ -365,5 +364,5 @@ public:
 	}
 private:
 	uint32_t CommandEntries = 0;
-	void* ArrayAddress = nullptr;
+	uint64_t AddressesArray[100] = {};
 };
