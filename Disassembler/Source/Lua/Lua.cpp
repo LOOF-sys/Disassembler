@@ -39,6 +39,10 @@ namespace Lua
 			{
 				lua_pushboolean(L, SetConsoleTitleA(lua_tostring(L, 1)));
 			}
+			else
+			{
+				lua_pushboolean(L, false);
+			}
 
 			return 1;
 		}
@@ -48,6 +52,10 @@ namespace Lua
 			if (lua_isinteger(L, 1))
 			{
 				lua_pushboolean(L, CF::Console::SetTextColor(lua_tointeger(L, 1)));
+			}
+			else
+			{
+				lua_pushboolean(L, false);
 			}
 
 			return 1;
@@ -63,5 +71,10 @@ namespace Lua
 
 			return 0;
 		}
+	}
+
+	namespace Deobfuscators
+	{
+
 	}
 }

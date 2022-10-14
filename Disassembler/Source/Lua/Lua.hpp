@@ -16,4 +16,10 @@ namespace Lua
 
 		int SetCommandLineMessage(lua_State* L);
 	}
+
+	// this namespace contains functions that are used to deobfuscate lua scripts
+	namespace Deobfuscators
+	{
+
+	}
 }
