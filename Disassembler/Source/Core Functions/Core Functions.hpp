@@ -56,6 +56,11 @@ namespace CF
 		HANDLE CffCreateFile(const char* FileName);
 	}
 
+	namespace Https
+	{
+		
+	}
+
 	namespace Debug
 	{
 		// use this to get all of the values out of all of the registers, arguments: [1] Registers class (in & out)

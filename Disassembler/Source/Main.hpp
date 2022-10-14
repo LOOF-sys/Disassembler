@@ -1,5 +1,6 @@
 #include <iostream>
 #include <windows.h>
+#include <winhttp.h>
 #include <TlHelp32.h>
 #include <Psapi.h>
 
@@ -324,6 +325,13 @@ private:
 	void** StringPointer = nullptr;
 };
 
+extern "C" {
+#include "..\Libraries\Lua\lua.h"
+#include "..\Libraries\Lua\lauxlib.h"
+#include "..\Libraries\Lua\lualib.h"
+#include "..\Libraries\Lua\luaconf.h"
+}
+
 #include "Core Functions/Core Functions.hpp"
 #include "Bytes Reader/Bytes Reader.hpp"
 #include "Translators/Assembly Translator/Assembly Translator.hpp"
@@ -331,7 +339,7 @@ private:
 #include "Security/Security.hpp"
 #include "Hacker/Definitions/Definitions.hpp"
 #include "Hacker/Hacker.hpp"
-#include "Deobfuscators/Themida/Themida.hpp"
+#include "Lua/Lua.hpp"
 
 class CommandLine
 {
