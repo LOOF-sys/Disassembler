@@ -39,6 +39,8 @@ int main()
 	luaL_openlibs(L);
 	Lua::Initalize(L);
 
+	Hacker::Process* Process = {};
+
 	while (true)
 	{
 		Cmd = CF::Console::Input(CommandMessage, strlen(CommandMessage));
@@ -172,6 +174,7 @@ int main()
 					}
 					continue;
 				}
+				continue;
 			}
 
 			if (!strcmp(Commands[0], "!debug"))
@@ -190,12 +193,63 @@ int main()
 		
 		if (Cmd[0] == '$')
 		{
+			if (!strcmp(Commands[0], "$process"))
+			{
+				if (!strcmp(Commands[1], "load"))
+				{
+					if (Commands[2] == nullptr)
+					{
+						continue;
+					}
 
-		}
+					Process = new Hacker::Process(Commands[2]);
 
-		if (Cmd[0] == '-')
-		{
+					//std::cout << Process->GetProcessName().c_str() << std::endl;
+				}
 
+				if (!strcmp(Commands[1], "bytes"))
+				{
+					if (!strcmp(Commands[2], "read"))
+					{
+						if (!strcmp(Commands[3], "all"))
+						{
+							cstring FileName = Process->GetProcessName().c_str();
+							FileName = FileName + "_allbytes.txt";
+
+							std::string Bytes = "";
+
+							HANDLE File = CF::File::CffCreateFile(FileName.c_str());
+
+							BytesReader::ReadAllExeBytes(*Process, Bytes);
+
+							CF::File::CffWriteFile(File, Bytes.c_str());
+
+							cstring PrintMessage = "[Disassembler]: Written to file ";
+							PrintMessage = PrintMessage + FileName.noconstc_str();
+							PrintMessage = PrintMessage + "\n";
+
+							CF::Console::print(PrintMessage.noconstc_str(), PrintMessage.length());
+
+							CloseHandle(File);
+						}
+
+						if (!strcmp(Commands[3], "section"))
+						{
+
+						}
+
+						if (!strcmp(Commands[3], "startaddress->endaddress"))
+						{
+
+						}
+					}
+
+					if (!strcmp(Commands[2], "write"))
+					{
+
+					}
+				}
+			}
 		}
 	}
 	return 0;

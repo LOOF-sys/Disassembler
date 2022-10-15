@@ -8,6 +8,11 @@ namespace BytesReader
 {
     namespace InternalFunctions
     {
+        unsigned char signedchar_to_unsignedchar(char character) {
+            unsigned char NewChar;
+            return (character < 0 ? NewChar = ((character + 128) + 127) : NewChar = character);
+        }
+
         void unsignedchar_tohex(unsigned char character, char* directString) {
             unsigned char Quotient = character;
             unsigned char Numbers[2] = {};
@@ -139,8 +144,26 @@ namespace BytesReader
         }
     }
 
-    void DisassembleFile()
+    void ReadAllExeBytes(Hacker::Process Process, std::string& Bytes)
     {
+        BYTE Byte = 0;
+        char Hex[3] = {};
+        Hex[2] = '\0';
 
+        uint64_t BaseAddress = (uint64_t)Process.GetBaseAddress();
+        uint64_t EndAddress = (uint64_t)Process.GetEndAddress();
+
+        HANDLE ProcessHandle = Process.GetProcessHandle();
+
+        while (BaseAddress < EndAddress)
+        {
+            ReadProcessMemory(ProcessHandle, (PVOID)BaseAddress, &Byte, 1, NPTR);
+
+            InternalFunctions::unsignedchar_tohex(Byte, Hex);
+
+            Bytes = Bytes + Hex;
+            Bytes = Bytes + " ";
+            BaseAddress++;
+        }
     }
 }

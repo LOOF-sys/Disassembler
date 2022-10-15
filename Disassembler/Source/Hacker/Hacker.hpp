@@ -16,6 +16,7 @@ namespace Hacker
 	class Process
 	{
 	public:
+		Process() {};
 		Process(const char* ProcessName)
 		{
 			PROCESSENTRY32 ProcessEntry = {};
@@ -31,12 +32,22 @@ namespace Hacker
 
 			if (Process32First(Snapshot, &ProcessEntry))
 			{
-				if (wcscmp(ProcessEntry.szExeFile, ArrayProcessName))
+				if (!wcscmp(ProcessEntry.szExeFile, ArrayProcessName))
 				{
-					
 					ProcessHandle = OpenProcess(PROCESS_ALL_ACCESS, false, ProcessEntry.th32ProcessID);
 					ProcessId = ProcessEntry.th32ProcessID;
 					CloseHandle(Snapshot);
+
+					HMODULE ThisProcess = GetLoadedModule(ProcessName);
+					MODULEINFO ThisProcessInfo = GetModuleInfo(ThisProcess);
+
+					if (ThisProcessInfo.lpBaseOfDll && ThisProcessInfo.SizeOfImage)
+					{
+						BaseAddress = ThisProcessInfo.lpBaseOfDll;
+						EndAddress = (PVOID)((uint64_t)BaseAddress + ThisProcessInfo.SizeOfImage);
+						ImageSize = ThisProcessInfo.SizeOfImage;
+					}
+
 					return;
 				}
 			}
@@ -48,6 +59,17 @@ namespace Hacker
 					ProcessHandle = OpenProcess(PROCESS_ALL_ACCESS, false, ProcessEntry.th32ProcessID);
 					ProcessId = ProcessEntry.th32ProcessID;
 					CloseHandle(Snapshot);
+
+					HMODULE ThisProcess = GetLoadedModule(ProcessName);
+					MODULEINFO ThisProcessInfo = GetModuleInfo(ThisProcess);
+
+					if (ThisProcessInfo.lpBaseOfDll && ThisProcessInfo.SizeOfImage)
+					{
+						BaseAddress = ThisProcessInfo.lpBaseOfDll;
+						EndAddress = (PVOID)((uint64_t)BaseAddress + ThisProcessInfo.SizeOfImage);
+						ImageSize = ThisProcessInfo.SizeOfImage;
+					}
+
 					return;
 				}
 			}
@@ -137,6 +159,26 @@ namespace Hacker
 		DWORD GetProcessId()
 		{
 			return ProcessId;
+		}
+
+		PVOID GetBaseAddress()
+		{
+			return BaseAddress;
+		}
+
+		PVOID GetEndAddress()
+		{
+			return EndAddress;
+		}
+
+		uint64_t GetImageSize()
+		{
+			return ImageSize;
+		}
+
+		cstring GetProcessName()
+		{
+			return ProcessName;
 		}
 
 		bool Initalized()
@@ -347,11 +389,16 @@ namespace Hacker
 		}
 
 	private:
-		const char* ProcessName = "";
+		cstring ProcessName = "";
 
-		HANDLE ProcessHandle = NPTR;
+		HANDLE ProcessHandle = NULL;
+
+		PVOID BaseAddress = NULL;
+		PVOID EndAddress = NULL;
 		
 		DWORD ProcessId = 0;
+
+		uint64_t ImageSize = 0; // Base Address -> End Address
 
 		bool initalized = false;
 	};

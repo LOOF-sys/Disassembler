@@ -252,8 +252,8 @@ public:
 			}
 			else
 			{
-				// invalid size or not a number
-				return 0;
+			// invalid size or not a number
+			return 0;
 			}
 		}
 
@@ -269,7 +269,7 @@ public:
 	char* nodirectoryjustfilename()
 	{
 		uint64_t LastBackslash = 0;
-		
+
 		const char* string = (const char*)StringPointer;
 
 		for (uint64_t i = 0; i < Length; i++)
@@ -333,12 +333,12 @@ extern "C" {
 }
 
 #include "Core Functions/Core Functions.hpp"
+#include "Hacker/Definitions/Definitions.hpp"
+#include "Hacker/Hacker.hpp"
 #include "Bytes Reader/Bytes Reader.hpp"
 #include "Translators/Assembly Translator/Assembly Translator.hpp"
 #include "Translators/C++ Translator/C++ Translator.hpp"
 #include "Security/Security.hpp"
-#include "Hacker/Definitions/Definitions.hpp"
-#include "Hacker/Hacker.hpp"
 #include "Lua/Lua.hpp"
 
 class CommandLine
@@ -365,6 +365,48 @@ public:
 				Cmd.clear();
 
 				++CommandEntries;
+
+				/* If this is a lua code block */
+				if (i + 7 < (strlen(array) + 1) && array[i + 1] == '<' && array[i + 2] == '[' && array[i + 3] == '"')
+				{
+					bool IsAllocated = false;
+					for (uint32_t i1 = i + 4; i1 < strlen(array) + 1; i1++)
+					{
+						if (i1 + 2 == strlen(array))
+						{
+							Cmd = "use <[\"print(\"example\")\"]>";
+							break;
+						}
+
+						if (array[i1] == '"' && array[i1 + 1] == ']' && array[i1 + 2] == '>')
+						{
+							char* string = new char[Cmd.length() + 1];
+
+							CF::Efficient::CloneCharArrayToAnother(Cmd.noconstc_str(), string, Cmd.length(), Cmd.length());
+
+							PVOID Segment = VirtualAlloc(NULL, Cmd.length() + 1, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+
+							memcpy(Segment, string, Cmd.length());
+
+							AddressesArray[CommandEntries] = (uint64_t)Segment;
+
+							Cmd.clear();
+
+							++CommandEntries;
+
+							IsAllocated = true;
+
+							break;
+						}
+
+						Cmd = Cmd + array[i1];
+					}
+
+					if (IsAllocated)
+					{
+						continue;
+					}
+				}
 
 				continue;
 			}

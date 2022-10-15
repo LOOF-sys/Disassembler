@@ -186,7 +186,7 @@ namespace CF
 
 		bool CffWriteFile(HANDLE File, const char* TextToWrite)
 		{
-			return WriteFile(File, TextToWrite, sizeof(TextToWrite), NPTR, NPTR);
+			return WriteFile(File, TextToWrite, strlen(TextToWrite), NPTR, NPTR);
 		}
 
 		HANDLE CffCreateFile(const char* FileName)
