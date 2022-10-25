@@ -1,4 +1,4 @@
-#include <iostream>
+	#include <iostream>
 #include <windows.h>
 #include <winhttp.h>
 #include <TlHelp32.h>
@@ -10,6 +10,10 @@
 
 /* Key Definitions (line 10 -> 27) */
 typedef unsigned long long QWORD, *PQWORD;
+
+#define delete(address, size) VirtualFree(address, size, MEM_DECOMMIT)
+#define deallocate(address, size) VirtualFree(address, size, MEM_RELEASE)
+#define allocate(size) VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE)
 
 #define NPTR nullptr
 #define ArraySize(array) sizeof(array) / sizeof(array[0])
@@ -38,6 +42,12 @@ typedef unsigned long long QWORD, *PQWORD;
 #define CONSOLE_DARKRED 4
 #define CONSOLE_DARKLIGHTBLUE 3
 #define CONSOLE_DARKLIGHTGREEN 2
+
+template <class VectorType>
+class vector
+{
+	
+};
 
 class Registers
 {
@@ -90,19 +100,55 @@ public:
 
 };
 
+// undocumented function for cstring class, can be used for measuring array sizes but preferably use CF::CString::length
+uint64_t cstring_length(char* array);
+
 class cstring
 {
 public:
 	cstring(const char* string)
 	{
-		StringPointer = (void**)string;
-		Length = strlen(string);
+		Length = cstring_length((char*)string) + 1;
+		Allocated = Length;
+
+		char* NewString = (char*)allocate(Length);
+
+		for (uint64_t i = 0; i <= Length; i++)
+		{
+			NewString[i] = string[i];
+		}
+
+		StringPointer = (void**)NewString;
 	}
 
 	cstring(char* string)
 	{
-		StringPointer = (void**)string;
-		Length = strlen(string);
+		Length = cstring_length(string) + 1;
+		Allocated = Length;
+
+		char* NewString = (char*)allocate(Length);
+
+		for (uint64_t i = 0; i <= Length; i++)
+		{
+			NewString[i] = string[i];
+		}
+
+		StringPointer = (void**)NewString;
+	}
+	
+	cstring(char* string, uint64_t StringMemoryCompacity)
+	{
+		Length = cstring_length(string) + 1;
+		Allocated = StringMemoryCompacity;
+
+		char* NewString = (char*)allocate(Length);
+
+		for (uint64_t i = 0; i <= Length; i++)
+		{
+			NewString[i] = string[i];
+		}
+
+		StringPointer = (void**)NewString;
 	}
 
 	~cstring() {};
@@ -119,60 +165,104 @@ public:
 
 	char operator[](uint64_t Index)
 	{
-		return (char)((const char*)StringPointer)[Index];
+		return ((const char*)StringPointer)[Index];
 	}
 
 	cstring operator+(char* string)
 	{
-		char* array = new char[Length + strlen(string) + 1];
-		
-		for (uint64_t i = 0; i < Length; i++)
+		uint64_t AddedLength = strlen(string) + 1;
+
+		// if pre-allocated size for faster allocation is expended then allocate more
+		if (Length + AddedLength > Allocated)
 		{
-			array[i] = (char)((const char*)StringPointer)[i];
+			uint64_t TotalLength = Length + AddedLength;
+
+			char* NewString = (char*)allocate(TotalLength);
+
+			// clone old string data to new string (179 <-> 182)
+			for (uint64_t i = 0; i <= Length; i++)
+			{
+				NewString[i] = ((char*)StringPointer)[i];
+			}
+
+			// add the new part of the string (passed in argument of function) to the new string (184 <-> 189)
+			uint64_t AddingStringIndex = 0;
+			for (uint64_t i = Length; i <= TotalLength; i++, AddingStringIndex++)
+			{
+				NewString[i] = string[AddingStringIndex];
+			}
+
+			// remove old string data and reallocate new
+			delete(StringPointer, Length);
+			StringPointer = (void**)NewString;
+
+			return *this;
 		}
 
-		uint64_t StringIndex = 0;
-		for (uint64_t i = Length; i < Length + strlen(string); i++, StringIndex++)
+		--Length;
+		for (uint64_t i = 0; i <= AddedLength; i++, Length++)
 		{
-			array[i] = string[StringIndex];
+			((char*)StringPointer)[Length] = string[AddedLength];
+		}
+		Allocated = Length;
+
+		((char*)StringPointer)[++Length] = '\0';
+
+		return *this;
+	}
+
+	cstring operator+(const char* string)
+	{
+		uint64_t AddedLength = strlen(string) + 1;
+
+		// if pre-allocated size for faster allocation is expended then allocate more
+		if (Length + AddedLength > Allocated)
+		{
+			uint64_t TotalLength = Length + AddedLength;
+
+			char* NewString = (char*)allocate(TotalLength);
+
+			// clone old string data to new string (179 <-> 182)
+			for (uint64_t i = 0; i <= Length; i++)
+			{
+				NewString[i] = ((char*)StringPointer)[i];
+			}
+
+			// add the new part of the string (passed in argument of function) to the new string (184 <-> 189)
+			uint64_t AddingStringIndex = 0;
+			for (uint64_t i = Length; i <= TotalLength; i++, AddingStringIndex++)
+			{
+				NewString[i] = string[AddingStringIndex];
+			}
+
+			// remove old string data and reallocate new
+			if (!delete(StringPointer, Length))
+			{
+				std::cout << "tf" << std::endl;
+			}
+			StringPointer = (void**)NewString;
+
+			delete(&AddedLength, 8);
+			delete(&TotalLength, 8);
+			delete(&AddingStringIndex, 8);
+
+			return *this;
 		}
 
-		StringPointer = (void**)array;
+		for (uint64_t i = 0; i <= AddedLength; i++, Length++)
+		{
+			((char*)StringPointer)[Length] = string[i];
+		}
+		Allocated = Length;
 
-		Length = strlen(array);
+		((char*)StringPointer)[++Length] = '\0';
 
-		return array;
+		return *this;
 	}
 
 	cstring operator+(char character)
 	{
-		char* array = new char[Length + 1];
-
-		for (uint64_t i = 0; i < Length; i++)
-		{
-			array[i] = (char)((const char*)StringPointer)[i];
-		}
-
-		array[Length] = character;
-		array[Length + 1] = '\0';
-
-		StringPointer = (void**)array;
-
-		Length = strlen(array);
-
-		return array;
-	}
-
-	void operator=(const char* string)
-	{
-		StringPointer = (void**)string;
-		Length = strlen(string);
-	}
-
-	void operator=(char* string)
-	{
-		StringPointer = (void**)string;
-		Length = strlen(string);
+		
 	}
 
 	// get the length of the stored string, arguments: none
@@ -320,6 +410,7 @@ public:
 private:
 
 	uint64_t Length = 0;
+	uint64_t Allocated = 0;
 
 	// pointer to the main string array of the class
 	void** StringPointer = nullptr;
@@ -341,6 +432,7 @@ extern "C" {
 #include "Security/Security.hpp"
 #include "Lua/Lua.hpp"
 
+#if (defined nigger)
 class CommandLine
 {
 public:
@@ -433,3 +525,4 @@ private:
 	uint32_t CommandEntries = 0;
 	uint64_t AddressesArray[100] = {};
 };
+#endif

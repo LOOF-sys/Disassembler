@@ -41,6 +41,11 @@ int main()
 
 	Hacker::Process* Process = {};
 
+	cstring Test("Troilet",100);
+	std::cout << Test.c_str() << std::endl;
+
+	system("pause");
+#if (defined nigger)
 	while (true)
 	{
 		Cmd = CF::Console::Input(CommandMessage, strlen(CommandMessage));
@@ -220,7 +225,7 @@ int main()
 
 							HANDLE File = CF::File::CffCreateFile(FileName.c_str());
 
-							BytesReader::ReadAllExeBytes(*Process, Bytes);
+							BytesReader::Running::ReadAllExeBytes(*Process, Bytes);
 
 							CF::File::CffWriteFile(File, Bytes.c_str());
 
@@ -252,5 +257,23 @@ int main()
 			}
 		}
 	}
+#endif
 	return 0;
+}
+
+// Main.h function definitions
+
+uint64_t cstring_length(char* array)
+{
+	for (uint64_t i = 0; NULLSPACE; i++)
+	{
+		if (array[i] == '\0')
+		{
+			return i - 1;
+		}
+		if (i > 0x7fffffffffe)
+		{
+			return 0;
+		}
+	}
 }

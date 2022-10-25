@@ -8,9 +8,9 @@ namespace CF
 {
 	namespace Efficient
 	{
-		void CloneCharArrayToAnother(char* ArrayToPullDataFrom, char* ArrayToRecieveInput, uint32_t Array1Size, uint32_t Array2Size)
+		void CloneCharArrayToAnother(char* ArrayToPullDataFrom, char* ArrayToRecieveInput, uint64_t Array1Size, uint64_t Array2Size)
 		{
-			for (uint32_t i = 0; i < Array1Size && i < Array2Size; i++)
+			for (uint64_t i = 0; i < Array1Size && i < Array2Size; i++)
 			{
 				ArrayToRecieveInput[i] = ArrayToPullDataFrom[i];
 			}
@@ -114,7 +114,7 @@ namespace CF
 				{
 					return i - 1;
 				}
-				if (i > 0xfffffffffffff)
+				if (i > 0x7fffffffffe)
 				{
 					return 0;
 				}

@@ -144,26 +144,50 @@ namespace BytesReader
         }
     }
 
-    void ReadAllExeBytes(Hacker::Process Process, std::string& Bytes)
+    namespace Running
     {
-        BYTE Byte = 0;
-        char Hex[3] = {};
-        Hex[2] = '\0';
-
-        uint64_t BaseAddress = (uint64_t)Process.GetBaseAddress();
-        uint64_t EndAddress = (uint64_t)Process.GetEndAddress();
-
-        HANDLE ProcessHandle = Process.GetProcessHandle();
-
-        while (BaseAddress < EndAddress)
+        void ReadAllExeBytes(Hacker::Process Process, std::string& Bytes)
         {
-            ReadProcessMemory(ProcessHandle, (PVOID)BaseAddress, &Byte, 1, NPTR);
+            BYTE BytesArray[16] = {};
 
-            InternalFunctions::unsignedchar_tohex(Byte, Hex);
+            BYTE Byte = 0;
+            char Hex[3] = {};
+            Hex[2] = '\0';
 
-            Bytes = Bytes + Hex;
-            Bytes = Bytes + " ";
-            BaseAddress++;
+            uint64_t BaseAddress = (uint64_t)Process.GetBaseAddress();
+            uint64_t EndAddress = (uint64_t)BaseAddress + Process.GetImageSize();
+
+            HANDLE ProcessHandle = Process.GetProcessHandle();
+
+            while (BaseAddress < EndAddress)
+            {
+                if (ReadProcessMemory(ProcessHandle, (PVOID)BaseAddress, BytesArray, 16, NPTR))
+                {
+                    for (BYTE i = 0; i < 16; i++)
+                    {
+                        InternalFunctions::unsignedchar_tohex(BytesArray[i], Hex);
+
+                        Bytes = Bytes + Hex;
+                        Bytes = Bytes + " ";
+                    }
+                    BaseAddress = BaseAddress + 16;
+                }
+                else
+                {
+                    ReadProcessMemory(ProcessHandle, (PVOID)BaseAddress, &Byte, 1, NPTR);
+
+                    InternalFunctions::unsignedchar_tohex(Byte, Hex);
+
+                    Bytes = Bytes + Hex;
+                    Bytes = Bytes + " ";
+                    BaseAddress++;
+                }
+            }
         }
+    }
+
+    namespace Files
+    {
+
     }
 }

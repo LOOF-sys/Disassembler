@@ -8,7 +8,7 @@ namespace CF
 	namespace Efficient
 	{
 		// this function does not take characters from one array and place them in the next, it clones them instead, arguments: [1] the array that you want characters to be pulled from (in), [2] the array that you want the cloned characters to go to (in & out)
-		void CloneCharArrayToAnother(char* ArrayToPullDataFrom, char* ArrayToRecieveInput, uint32_t Array1Size, uint32_t Array2Size);
+		void CloneCharArrayToAnother(char* ArrayToPullDataFrom, char* ArrayToRecieveInput, uint64_t Array1Size, uint64_t Array2Size);
 	}
 
 	namespace CString

@@ -13,6 +13,134 @@ namespace Hacker
 		MANUALMAP
 	};
 
+	// Class used for getting DLL's/Process Modules to do shit
+	class Module
+	{
+	public:
+		~Module() {};
+		Module(HANDLE Process, const char* ModuleName)
+		{
+			ParentProcess = Process;
+
+			MODULEENTRY32 ModuleEntry = {};
+			ModuleEntry.dwSize = sizeof(ModuleEntry);
+
+			HANDLE Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetProcessId(Process));
+
+			while (Module32Next(Snapshot, &ModuleEntry))
+			{
+				wchar_t ModulePath[MAX_PATH];
+
+				mbstowcs(ModulePath, ModuleName, MAX_PATH);
+
+				if (wcscmp(ModuleEntry.szModule, ModulePath))
+				{
+					hModule = ModuleEntry.hModule;
+					break;
+				}
+			}
+
+			if (hModule)
+			{
+				if (GetModuleInformation(Process, hModule, &ModuleInfo, sizeof(ModuleInfo)))
+				{
+					BaseAddress = ModuleInfo.lpBaseOfDll;
+					ImageSize = ModuleInfo.SizeOfImage;
+					EntryPoint = ModuleInfo.EntryPoint;
+
+					return;
+				}
+			}
+
+			hModule = NULL;
+
+			HMODULE ModuleEntries[1024] = {};
+
+			if (EnumProcessModules(Process, ModuleEntries, sizeof(ModuleEntries), new DWORD(0)))
+			{
+				char ModulePath[MAX_PATH];
+
+				for (uint16_t i = 0; i < 1024; i++)
+				{
+					if (GetModuleFileNameExA(Process, ModuleEntries[i], ModulePath, ArraySize(ModuleEntries)))
+					{
+						cstring ModuleFileName = ModulePath;
+
+						if (!strcmp(ModuleFileName.nodirectoryjustfilename(), ModuleName))
+						{
+							hModule = ModuleEntries[i];
+
+							if (GetModuleInformation(Process, hModule, &ModuleInfo, sizeof(ModuleInfo)))
+							{
+								BaseAddress = ModuleInfo.lpBaseOfDll;
+								ImageSize = ModuleInfo.SizeOfImage;
+								EntryPoint = ModuleInfo.EntryPoint;
+
+								return;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		HANDLE GetParentProcess()
+		{
+			return ParentProcess;
+		}
+
+		HMODULE GetModule()
+		{
+			return hModule;
+		}
+
+		MODULEINFO GetModuleInfo()
+		{
+			return ModuleInfo;
+		}
+
+		PVOID GetBaseAddress()
+		{
+			return BaseAddress;
+		}
+
+		PVOID GetEntryPoint()
+		{
+			return EntryPoint;
+		}
+
+		uint64_t GetImageSize()
+		{
+			return ImageSize;
+		}
+
+		bool operator==(int Value)
+		{
+			if (Value == 0)
+			{
+				if (hModule == NULL)
+				{
+					return true;
+				}
+			}
+
+			return ((int)(uint64_t)hModule == Value);
+		}
+
+	private:
+		HMODULE hModule = NULL; // annoying because you cant name members the same as class so pretend its just "Module"
+
+		HANDLE ParentProcess = NPTR;
+
+		MODULEINFO ModuleInfo = { NULL };
+
+		PVOID BaseAddress = nullptr;
+		PVOID EntryPoint = nullptr;
+
+		uint64_t ImageSize = 0;
+	};
+
+	// Class used to load process's into this program and analyze them, inject dlls, and dump etc...
 	class Process
 	{
 	public:
@@ -38,15 +166,15 @@ namespace Hacker
 					ProcessId = ProcessEntry.th32ProcessID;
 					CloseHandle(Snapshot);
 
-					HMODULE ThisProcess = GetLoadedModule(ProcessName);
-					MODULEINFO ThisProcessInfo = GetModuleInfo(ThisProcess);
+					Module hModule = GetLoadedModule(ProcessName);
 
-					if (ThisProcessInfo.lpBaseOfDll && ThisProcessInfo.SizeOfImage)
+					if (hModule == NULL)
 					{
-						BaseAddress = ThisProcessInfo.lpBaseOfDll;
-						EndAddress = (PVOID)((uint64_t)BaseAddress + ThisProcessInfo.SizeOfImage);
-						ImageSize = ThisProcessInfo.SizeOfImage;
+						std::cout << "Process error" << std::endl;
 					}
+
+					BaseAddress = hModule.GetBaseAddress();
+					ImageSize = hModule.GetImageSize();
 
 					return;
 				}
@@ -60,15 +188,15 @@ namespace Hacker
 					ProcessId = ProcessEntry.th32ProcessID;
 					CloseHandle(Snapshot);
 
-					HMODULE ThisProcess = GetLoadedModule(ProcessName);
-					MODULEINFO ThisProcessInfo = GetModuleInfo(ThisProcess);
+					Module hModule = GetLoadedModule(ProcessName);
 
-					if (ThisProcessInfo.lpBaseOfDll && ThisProcessInfo.SizeOfImage)
+					if (hModule == NULL)
 					{
-						BaseAddress = ThisProcessInfo.lpBaseOfDll;
-						EndAddress = (PVOID)((uint64_t)BaseAddress + ThisProcessInfo.SizeOfImage);
-						ImageSize = ThisProcessInfo.SizeOfImage;
+						std::cout << "Process error" << std::endl;
 					}
+
+					BaseAddress = hModule.GetBaseAddress();
+					ImageSize = hModule.GetImageSize();
 
 					return;
 				}
@@ -80,75 +208,9 @@ namespace Hacker
 			CloseHandle(Snapshot);
 		}
 
-
-		HMODULE GetLoadedModule(const char* ModuleName)
+		Module GetLoadedModule(const char* ModuleName)
 		{
-			HMODULE Modules[1024];
-			DWORD StorageNeeded = 0; // (in bytes)
-
-			char CompareModuleName[MAX_PATH];
-
-			if (EnumProcessModules(ProcessHandle, Modules, sizeof(Modules), &StorageNeeded))
-			{
-				for (uint16_t i = 0; i < (sizeof(Modules) / StorageNeeded); i++)
-				{
-					if (GetModuleFileNameExA(ProcessHandle, Modules[i], CompareModuleName, ArraySize(CompareModuleName)))
-					{
-						cstring compare = CompareModuleName;
-
-						if (!strcmp(compare.nodirectoryjustfilename(), ModuleName))
-						{
-							compare.~cstring();
-
-							return Modules[i];
-						}
-					}
-				}
-				goto method2;
-			}
-			else
-			{
-				method2:
-				MODULEENTRY32 ModuleEntry = {};
-				ModuleEntry.dwSize = sizeof(ModuleEntry);
-
-				HANDLE Snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, ProcessId);
-
-				if (Module32First(Snapshot, &ModuleEntry))
-				{
-					wchar_t CompareModuleName[MAX_PATH];
-
-					mbstowcs(CompareModuleName, ModuleName, ArraySize(CompareModuleName));
-
-					if (wcscmp(ModuleEntry.szModule, CompareModuleName))
-					{
-						return ModuleEntry.hModule;
-					}
-				}
-
-				while (Module32Next(Snapshot, &ModuleEntry))
-				{
-					wchar_t CompareModuleName[MAX_PATH];
-
-					mbstowcs(CompareModuleName, ModuleName, ArraySize(CompareModuleName));
-
-					if (!wcscmp(ModuleEntry.szModule, CompareModuleName))
-					{
-						return ModuleEntry.hModule;
-					}
-				}
-			}
-
-			return *new HMODULE(NULL);
-		}
-
-		MODULEINFO GetModuleInfo(HMODULE Module)
-		{
-			MODULEINFO ModuleInfo;
-
-			GetModuleInformation(ProcessHandle, Module, &ModuleInfo, sizeof(ModuleInfo));
-
-			return ModuleInfo;
+			return Module(ProcessHandle, ModuleName);
 		}
 
 		HANDLE GetProcessHandle()
@@ -164,11 +226,6 @@ namespace Hacker
 		PVOID GetBaseAddress()
 		{
 			return BaseAddress;
-		}
-
-		PVOID GetEndAddress()
-		{
-			return EndAddress;
 		}
 
 		uint64_t GetImageSize()
@@ -391,11 +448,10 @@ namespace Hacker
 	private:
 		cstring ProcessName = "";
 
-		HANDLE ProcessHandle = NULL;
+		HANDLE ProcessHandle = nullptr;
 
-		PVOID BaseAddress = NULL;
-		PVOID EndAddress = NULL;
-		
+		PVOID BaseAddress = nullptr;
+
 		DWORD ProcessId = 0;
 
 		uint64_t ImageSize = 0; // Base Address -> End Address
