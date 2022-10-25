@@ -41,11 +41,6 @@ int main()
 
 	Hacker::Process* Process = {};
 
-	cstring Test("Troilet",100);
-	std::cout << Test.c_str() << std::endl;
-
-	system("pause");
-#if (defined nigger)
 	while (true)
 	{
 		Cmd = CF::Console::Input(CommandMessage, strlen(CommandMessage));
@@ -257,7 +252,6 @@ int main()
 			}
 		}
 	}
-#endif
 	return 0;
 }
 

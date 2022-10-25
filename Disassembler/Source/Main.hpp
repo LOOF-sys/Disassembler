@@ -196,13 +196,14 @@ public:
 			delete(StringPointer, Length);
 			StringPointer = (void**)NewString;
 
+			delete((PVOID)string, AddedLength);
+
 			return *this;
 		}
 
-		--Length;
 		for (uint64_t i = 0; i <= AddedLength; i++, Length++)
 		{
-			((char*)StringPointer)[Length] = string[AddedLength];
+			((char*)StringPointer)[Length] = string[i];
 		}
 		Allocated = Length;
 
@@ -236,15 +237,10 @@ public:
 			}
 
 			// remove old string data and reallocate new
-			if (!delete(StringPointer, Length))
-			{
-				std::cout << "tf" << std::endl;
-			}
+			delete(StringPointer, Length);
 			StringPointer = (void**)NewString;
 
-			delete(&AddedLength, 8);
-			delete(&TotalLength, 8);
-			delete(&AddingStringIndex, 8);
+			delete((PVOID)string, AddedLength);
 
 			return *this;
 		}
@@ -262,7 +258,36 @@ public:
 
 	cstring operator+(char character)
 	{
-		
+		// if pre-allocated size for faster allocation is expended then allocate more
+		if (Length + 1 > Allocated)
+		{
+			uint64_t TotalLength = Length + 1;
+
+			char* NewString = (char*)allocate(TotalLength);
+
+			// clone old string data to new string (179 <-> 182)
+			for (uint64_t i = 0; i < Length; i++)
+			{
+				NewString[i] = ((char*)StringPointer)[i];
+			}
+
+			// add 1 new char to new string & fix the string
+			NewString[Length] = character;
+			NewString[TotalLength] = '\0';
+			Allocated = TotalLength;
+
+			// remove old string data and reallocate new
+			delete(StringPointer, Length);
+			StringPointer = (void**)NewString;
+
+			return *this;
+		}
+
+		// add 1 char to the array and fix size
+		((char*)StringPointer)[++Length] = character;
+		++Allocated;
+
+		return *this;
 	}
 
 	// get the length of the stored string, arguments: none
@@ -432,7 +457,6 @@ extern "C" {
 #include "Security/Security.hpp"
 #include "Lua/Lua.hpp"
 
-#if (defined nigger)
 class CommandLine
 {
 public:
@@ -525,4 +549,3 @@ private:
 	uint32_t CommandEntries = 0;
 	uint64_t AddressesArray[100] = {};
 };
-#endif
