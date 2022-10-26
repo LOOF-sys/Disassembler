@@ -156,7 +156,7 @@ namespace Hacker
 
 			mbstowcs(ArrayProcessName, ProcessName, ArraySize(ArrayProcessName));
 
-			this->ProcessName = ProcessName;
+			this->ProcessName = (char*)ProcessName;
 
 			if (Process32First(Snapshot, &ProcessEntry))
 			{

@@ -15,9 +15,13 @@ typedef unsigned long long QWORD, *PQWORD;
 #define deallocate(address, size) VirtualFree(address, size, MEM_RELEASE)
 #define allocate(size) VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE)
 
+#define BadLength(Length) Length == ULLONG_MAX || Length == 0
+
 #define NPTR nullptr
 #define ArraySize(array) sizeof(array) / sizeof(array[0])
 #define NULLSPACE
+#define MAX_ADDRESS 0x7fffffffffff
+#define HUGE_ADDRESS 0x2AAAAAAAAAAA
 
 #if (defined _M_X64)
 #define _X64_ 1
@@ -106,200 +110,199 @@ uint64_t cstring_length(char* array);
 class cstring
 {
 public:
-	cstring(const char* string)
-	{
-		Length = cstring_length((char*)string) + 1;
-		Allocated = Length;
-
-		char* NewString = (char*)allocate(Length);
-
-		for (uint64_t i = 0; i <= Length; i++)
-		{
-			NewString[i] = string[i];
-		}
-
-		StringPointer = (void**)NewString;
-	}
-
 	cstring(char* string)
 	{
 		Length = cstring_length(string) + 1;
-		Allocated = Length;
 
-		char* NewString = (char*)allocate(Length);
-
-		for (uint64_t i = 0; i <= Length; i++)
+		if (BadLength(Length))
 		{
-			NewString[i] = string[i];
+			Length = 0;
+			Allocated = 0;
+			return;
 		}
 
-		StringPointer = (void**)NewString;
+		// create a new string for the class
+		char* newstring = (char*)allocate(Length + 1);
+		memcpy(newstring, string, Length);
+		newstring[Length] = '\0';
+
+		// set the allocated space and set the string
+		Allocated = Length;
+		String = (void**)newstring;
 	}
-	
-	cstring(char* string, uint64_t StringMemoryCompacity)
+
+	// "space" is the amount of pre-allocated space for the string (for faster +'ing strings)
+	cstring(char* string, uint64_t space)
 	{
 		Length = cstring_length(string) + 1;
-		Allocated = StringMemoryCompacity;
 
-		char* NewString = (char*)allocate(Length);
-
-		for (uint64_t i = 0; i <= Length; i++)
+		if ((BadLength(Length)) || (BadLength(space)) || (Length > space))
 		{
-			NewString[i] = string[i];
+			Length = 0;
+			Allocated = 0;
+			return;
 		}
 
-		StringPointer = (void**)NewString;
+		// create a new string for the class
+		char* newstring = (char*)allocate(space + 1);
+		memcpy(newstring, string, Length);
+		newstring[Length] = '\0';
+
+		Allocated = space;
+
+		String = (void**)newstring;
 	}
 
-	~cstring() {};
-
-	bool operator!=(char* string)
+	cstring operator=(char* string)
 	{
-		return strcmp((const char*)StringPointer, string);
-	}
+		uint64_t NewLength = cstring_length(string) + 1;
 
-	bool operator==(char* string)
-	{
-		return !strcmp((const char*)StringPointer, string);
-	}
+		if (BadLength(NewLength)) return *this;
 
-	char operator[](uint64_t Index)
-	{
-		return ((const char*)StringPointer)[Index];
-	}
+		char* newstring = (char*)allocate(NewLength + 1);
+		memcpy(newstring, string, NewLength);
+		newstring[NewLength] = '\0';
 
-	cstring operator+(char* string)
-	{
-		uint64_t AddedLength = strlen(string) + 1;
+		// delete the old string source & replace with new
+		delete(String, Length);
+		String = (void**)newstring;
 
-		// if pre-allocated size for faster allocation is expended then allocate more
-		if (Length + AddedLength > Allocated)
-		{
-			uint64_t TotalLength = Length + AddedLength;
-
-			char* NewString = (char*)allocate(TotalLength);
-
-			// clone old string data to new string (179 <-> 182)
-			for (uint64_t i = 0; i <= Length; i++)
-			{
-				NewString[i] = ((char*)StringPointer)[i];
-			}
-
-			// add the new part of the string (passed in argument of function) to the new string (184 <-> 189)
-			uint64_t AddingStringIndex = 0;
-			for (uint64_t i = Length; i <= TotalLength; i++, AddingStringIndex++)
-			{
-				NewString[i] = string[AddingStringIndex];
-			}
-
-			// remove old string data and reallocate new
-			delete(StringPointer, Length);
-			StringPointer = (void**)NewString;
-
-			delete((PVOID)string, AddedLength);
-
-			return *this;
-		}
-
-		for (uint64_t i = 0; i <= AddedLength; i++, Length++)
-		{
-			((char*)StringPointer)[Length] = string[i];
-		}
+		Length = NewLength;
 		Allocated = Length;
-
-		((char*)StringPointer)[++Length] = '\0';
 
 		return *this;
 	}
 
-	cstring operator+(const char* string)
+	cstring operator+(char* string)
 	{
-		uint64_t AddedLength = strlen(string) + 1;
+		uint64_t newstringlen = cstring_length(string) + 1;
 
-		// if pre-allocated size for faster allocation is expended then allocate more
-		if (Length + AddedLength > Allocated)
+		if (BadLength(newstringlen)) return *this;
+
+		// if the length of the string + concated one exceeds the pre-allocated space then allocate more
+		if (Length + newstringlen > Allocated)
 		{
-			uint64_t TotalLength = Length + AddedLength;
-
-			char* NewString = (char*)allocate(TotalLength);
-
-			// clone old string data to new string (179 <-> 182)
-			for (uint64_t i = 0; i <= Length; i++)
+			uint64_t newsize = Length + newstringlen;
+			// since visual studio has a retarded brain cancer rape case i have to add this retarded shit here just so it doesnt fucking delete newsize
+			__asm
 			{
-				NewString[i] = ((char*)StringPointer)[i];
+				add newsize, 0
 			}
 
-			// add the new part of the string (passed in argument of function) to the new string (184 <-> 189)
-			uint64_t AddingStringIndex = 0;
-			for (uint64_t i = Length; i <= TotalLength; i++, AddingStringIndex++)
-			{
-				NewString[i] = string[AddingStringIndex];
-			}
+			char* newstring = (char*)allocate(newsize + 1);
 
-			// remove old string data and reallocate new
-			delete(StringPointer, Length);
-			StringPointer = (void**)NewString;
+			// copies the old string source into the new one, copy the adding string source into the new one, add the new string additions length to the current length, set the end of the string to '\0' and increment Length back to normal (the length in bytes)
+			memcpy(newstring, String, Length);
+			memcpy(&newstring[Length], string, newstringlen);
+			Length = Length + newstringlen;
+			newstring[Length] = '\0';
 
-			delete((PVOID)string, AddedLength);
-
+			// delete the old string source & replace with new
+			delete(String, Length);
+			String = (void**)newstring;
 			return *this;
 		}
 
-		for (uint64_t i = 0; i <= AddedLength; i++, Length++)
+		__asm
 		{
-			((char*)StringPointer)[Length] = string[i];
+			add newstringlen, 0
 		}
-		Allocated = Length;
 
-		((char*)StringPointer)[++Length] = '\0';
+		// we do string address - length because we need the direct byte to modify since [index] does + 2 each, add the new string segment to the main string, add newstringlen to Length, set the end of the string to '\0' (it works like that because Length is +1 ahead of the index always) and finally add 1 to index to restore 1 index ahead of the '\0' or the total length in bytes
+		memcpy((void*)((uint64_t)String + Length), string, newstringlen);
+		Length = Length + newstringlen;
+		((char*)String)[Length] = '\0';
 
 		return *this;
 	}
 
 	cstring operator+(char character)
 	{
-		// if pre-allocated size for faster allocation is expended then allocate more
 		if (Length + 1 > Allocated)
 		{
-			uint64_t TotalLength = Length + 1;
+			// create a new string for the strings source, clone the old string source into it & add the 1 char (we subtract 1 because the Length is +1 ahead of the '\0' which is 1 ahead in the index of the end of the string so we need to go back 1 to line it up again), fix the end of the string and reincrement the index back to normal
+			char* newstring = (char*)allocate(Length + 2);
+			memcpy(newstring, String, Length);
+			newstring[Length] = character;
+			newstring[++Length] = '\0';
+			Allocated++;
 
-			char* NewString = (char*)allocate(TotalLength);
-
-			// clone old string data to new string (179 <-> 182)
-			for (uint64_t i = 0; i < Length; i++)
-			{
-				NewString[i] = ((char*)StringPointer)[i];
-			}
-
-			// add 1 new char to new string & fix the string
-			NewString[Length] = character;
-			NewString[TotalLength] = '\0';
-			Allocated = TotalLength;
-
-			// remove old string data and reallocate new
-			delete(StringPointer, Length);
-			StringPointer = (void**)NewString;
-
+			// delete the old string source & replace with new
+			delete(String, Length);
+			String = (void**)newstring;
 			return *this;
 		}
 
-		// add 1 char to the array and fix size
-		((char*)StringPointer)[++Length] = character;
+		((char*)String)[++Length] = character;
 		++Allocated;
 
 		return *this;
 	}
 
-	// get the length of the stored string, arguments: none
-	uint64_t length()
+	const char* c_str()
 	{
-		return Length;
+		return (const char*)String;
+	}
+
+	char* noconstc_str()
+	{
+		return (char*)String;
+	}
+
+	// this function was ported from the old cstring (very ass one)
+	char* nodirectoryjustfilename()
+	{
+		uint64_t LastBackslash = 0;
+
+		const char* string = (const char*)String;
+
+		for (uint64_t i = 0; i < Length; i++)
+		{
+			if (string[i] == '\\')
+			{
+				LastBackslash = i;
+			}
+		}
+
+		++LastBackslash;
+
+		char* NewString = new char[(Length - LastBackslash)];
+		NewString[(Length - LastBackslash)] = '\0';
+
+		uint64_t NewStringIndex = 0;
+
+		for (uint64_t i = LastBackslash; i < Length; i++)
+		{
+			NewString[NewStringIndex++] = string[i];
+		}
+
+		return NewString;
+	}
+
+	// this function was ported from the old cstring (very ass one)
+	void RemoveNewLines()
+	{
+		for (uint32_t i = 0; i < Length; i++)
+		{
+			if ((char)((char*)String)[i] == '\n')
+			{
+				((char*)String)[i] = '\0';
+			}
+		}
+	}
+
+	void clear()
+	{
+		Length = 0;
+		Allocated = 0;
+		char* newstring = (char*)allocate(1);
+		String = (void**)newstring;
 	}
 
 	// returns a number formatted version of the string if possible
 	uint64_t tonumber()
 	{
-		char* array = (char*)StringPointer;
+		char* array = (char*)String;
 
 		uint16_t NumberPlace = 0;
 		uint64_t Reconstruct = 0;
@@ -367,78 +370,24 @@ public:
 			}
 			else
 			{
-			// invalid size or not a number
-			return 0;
+				// invalid size or not a number
+				return 0;
 			}
 		}
 
 		return Reconstruct;
 	}
 
-	// get the const char* directly from the class with this, arguments: none
-	const char* c_str()
+	uint64_t length()
 	{
-		return (const char*)StringPointer;
+		return Length;
 	}
 
-	char* nodirectoryjustfilename()
-	{
-		uint64_t LastBackslash = 0;
-
-		const char* string = (const char*)StringPointer;
-
-		for (uint64_t i = 0; i < Length; i++)
-		{
-			if (string[i] == '\\')
-			{
-				LastBackslash = i;
-			}
-		}
-
-		++LastBackslash;
-
-		char* NewString = new char[(Length - LastBackslash)];
-		NewString[(Length - LastBackslash)] = '\0';
-
-		uint64_t NewStringIndex = 0;
-
-		for (uint64_t i = LastBackslash; i < Length; i++)
-		{
-			NewString[NewStringIndex++] = string[i];
-		}
-
-		return NewString;
-	}
-
-	// get the char* directly from the class with this, arguments: none
-	char* noconstc_str()
-	{
-		return (char*)StringPointer;
-	}
-
-	void RemoveNewLines()
-	{
-		for (uint32_t i = 0; i < Length; i++)
-		{
-			if ((char)((char*)StringPointer)[i] == '\n')
-			{
-				((char*)StringPointer)[i] = '\0';
-			}
-		}
-	}
-
-	void clear()
-	{
-		StringPointer = (void**)"";
-		Length = 0;
-	}
 private:
-
 	uint64_t Length = 0;
 	uint64_t Allocated = 0;
 
-	// pointer to the main string array of the class
-	void** StringPointer = nullptr;
+	void** String = nullptr;
 };
 
 extern "C" {
@@ -464,29 +413,29 @@ public:
 	{
 		cstring Cmd = "";
 
-		for (uint32_t i = 0; i < (strlen(array) + 1); i++)
+		for (uint64_t i = 0; i <= strlen(array); i++)
 		{
 			if (array[i] == ' ' || i == strlen(array))
 			{
+				// create new char array and allocates the cmd to it
 				char* string = new char[Cmd.length() + 1];
-
 				CF::Efficient::CloneCharArrayToAnother(Cmd.noconstc_str(), string, Cmd.length(), Cmd.length());
 
-				PVOID Segment = VirtualAlloc(NULL, Cmd.length() + 1, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
-
+				// create the cmd inside of memory to be analyzed, allocate the string to it then set its index in the address table
+				PVOID Segment = VirtualAlloc(NULL, Cmd.length() + 1, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 				memcpy(Segment, string, Cmd.length());
-
 				AddressesArray[CommandEntries] = (uint64_t)Segment;
 
+				// clear & fix the index
 				Cmd.clear();
-
 				++CommandEntries;
 
 				/* If this is a lua code block */
-				if (i + 7 < (strlen(array) + 1) && array[i + 1] == '<' && array[i + 2] == '[' && array[i + 3] == '"')
+				if (i + 7 <= strlen(array) && array[i + 1] == '<' && array[i + 2] == '[' && array[i + 3] == '"')
 				{
 					bool IsAllocated = false;
-					for (uint32_t i1 = i + 4; i1 < strlen(array) + 1; i1++)
+
+					for (uint64_t i1 = i + 4; i1 <= strlen(array); i1++)
 					{
 						if (i1 + 2 == strlen(array))
 						{
@@ -494,20 +443,20 @@ public:
 							break;
 						}
 
+						// if the code end indicator is coming up
 						if (array[i1] == '"' && array[i1 + 1] == ']' && array[i1 + 2] == '>')
 						{
+							// create a new char array and clone lua code text data to it
 							char* string = new char[Cmd.length() + 1];
-
 							CF::Efficient::CloneCharArrayToAnother(Cmd.noconstc_str(), string, Cmd.length(), Cmd.length());
 
+							// place lua code data into a free address and allocate it to the address table
 							PVOID Segment = VirtualAlloc(NULL, Cmd.length() + 1, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
-
 							memcpy(Segment, string, Cmd.length());
-
 							AddressesArray[CommandEntries] = (uint64_t)Segment;
 
+							// clear cmd and fix index
 							Cmd.clear();
-
 							++CommandEntries;
 
 							IsAllocated = true;
@@ -527,6 +476,7 @@ public:
 				continue;
 			}
 
+			// whitespace character
 			if (array[i] == (char)13)
 			{
 				continue;

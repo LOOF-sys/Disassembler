@@ -146,41 +146,35 @@ namespace BytesReader
 
     namespace Running
     {
-        void ReadAllExeBytes(Hacker::Process Process, std::string& Bytes)
+        void ReadAllExeBytes(Hacker::Process Process, cstring &Bytes)
         {
-            BYTE BytesArray[16] = {};
-
             BYTE Byte = 0;
             char Hex[3] = {};
             Hex[2] = '\0';
 
-            uint64_t BaseAddress = (uint64_t)Process.GetBaseAddress();
-            uint64_t EndAddress = (uint64_t)BaseAddress + Process.GetImageSize();
+            PVOID BaseAddress = Process.GetBaseAddress();
+            PVOID EndAddress = (PVOID)((uint64_t)BaseAddress + Process.GetImageSize());
 
             HANDLE ProcessHandle = Process.GetProcessHandle();
 
             while (BaseAddress < EndAddress)
             {
-                if (ReadProcessMemory(ProcessHandle, (PVOID)BaseAddress, BytesArray, 16, NPTR))
+                if (ReadProcessMemory(ProcessHandle, BaseAddress, &Byte, 1, NPTR))
                 {
-                    for (BYTE i = 0; i < 16; i++)
+                    InternalFunctions::unsignedchar_tohex(Byte, Hex);
+                    Bytes = Bytes + Hex;
+                    __asm
                     {
-                        InternalFunctions::unsignedchar_tohex(BytesArray[i], Hex);
-
-                        Bytes = Bytes + Hex;
-                        Bytes = Bytes + " ";
+                        add BaseAddress, 1
                     }
-                    BaseAddress = BaseAddress + 16;
                 }
                 else
                 {
-                    ReadProcessMemory(ProcessHandle, (PVOID)BaseAddress, &Byte, 1, NPTR);
-
-                    InternalFunctions::unsignedchar_tohex(Byte, Hex);
-
-                    Bytes = Bytes + Hex;
-                    Bytes = Bytes + " ";
-                    BaseAddress++;
+                    Bytes = Bytes + "??";
+                    __asm
+                    {
+                        add BaseAddress, 1
+                    }
                 }
             }
         }

@@ -18,6 +18,6 @@ namespace BytesReader
 	namespace Running
 	{
 		// this function is used to extract the bytes from a file and import them into a char array to be read, arguments: [1] a handle to a Process class that is initalized, [2] the storage string / char array for the bytes
-		void ReadAllExeBytes(Hacker::Process Process, std::string& Bytes);
+		void ReadAllExeBytes(Hacker::Process Process, cstring &Bytes);
 	}
 }

@@ -6,7 +6,7 @@ namespace Lua
 	{
 		if (luaL_dostring(L, LuaCode) != LUA_OK)
 		{
-			cstring Error = lua_tostring(L, -1);
+			cstring Error = (char*)lua_tostring(L, -1);
 			CF::Console::SetTextColor(CONSOLE_RED);
 			CF::Console::print(Error.noconstc_str(), Error.length());
 			CF::Console::SetTextColor(CONSOLE_BASECOLOR);

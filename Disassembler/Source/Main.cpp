@@ -204,7 +204,7 @@ int main()
 
 					Process = new Hacker::Process(Commands[2]);
 
-					//std::cout << Process->GetProcessName().c_str() << std::endl;
+					std::cout << Process->GetProcessName().c_str() << std::endl;
 				}
 
 				if (!strcmp(Commands[1], "bytes"))
@@ -213,15 +213,17 @@ int main()
 					{
 						if (!strcmp(Commands[3], "all"))
 						{
-							cstring FileName = Process->GetProcessName().c_str();
+							// create the dump file name
+							cstring FileName = (char*)Process->GetProcessName().c_str();
 							FileName = FileName + "_allbytes.txt";
 
-							std::string Bytes = "";
+							// create byte reciever
+							cstring Bytes = {"", Process->GetImageSize()};
+							//cstring Bytes = "";
 
+							// create the dump file, read all of the bytes into the bytes reciever & write them to the file
 							HANDLE File = CF::File::CffCreateFile(FileName.c_str());
-
 							BytesReader::Running::ReadAllExeBytes(*Process, Bytes);
-
 							CF::File::CffWriteFile(File, Bytes.c_str());
 
 							cstring PrintMessage = "[Disassembler]: Written to file ";
@@ -229,7 +231,6 @@ int main()
 							PrintMessage = PrintMessage + "\n";
 
 							CF::Console::print(PrintMessage.noconstc_str(), PrintMessage.length());
-
 							CloseHandle(File);
 						}
 
@@ -261,13 +262,14 @@ uint64_t cstring_length(char* array)
 {
 	for (uint64_t i = 0; NULLSPACE; i++)
 	{
+		if (i >= HUGE_ADDRESS)
+		{
+			return 0;
+		}
 		if (array[i] == '\0')
 		{
 			return i - 1;
 		}
-		if (i > 0x7fffffffffe)
-		{
-			return 0;
-		}
 	}
+	return 0;
 }
