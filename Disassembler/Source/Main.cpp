@@ -41,6 +41,13 @@ int main()
 
 	Hacker::Process* Process = {};
 
+	Hacker::Process Disassembler = "Disassembler.exe";
+
+	BytesReader::Running::SECTIONS Sections = {};
+	BytesReader::Running::GetExeSections(Disassembler, &Sections);
+	std::cout << Sections[3]->Name << std::endl;
+	return 0;
+
 	while (true)
 	{
 		Cmd = CF::Console::Input(CommandMessage, strlen(CommandMessage));
@@ -232,6 +239,11 @@ int main()
 
 							CF::Console::print(PrintMessage.noconstc_str(), PrintMessage.length());
 							CloseHandle(File);
+						}
+
+						if (!strcmp(Commands[3], "process"))
+						{
+
 						}
 
 						if (!strcmp(Commands[3], "section"))

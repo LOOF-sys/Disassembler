@@ -1,8 +1,12 @@
-	#include <iostream>
+#include <iostream>
 #include <windows.h>
 #include <winhttp.h>
-#include <TlHelp32.h>
-#include <Psapi.h>
+#include <tlhelp32.h>
+#include <psapi.h>
+#include <DbgHelp.h>
+
+// only exception of a std lib because c++ is an autistic dumb fucking retard
+#include <thread>
 
 #if (!defined __clang__)
 #error This project can only be compiled with clang
@@ -47,11 +51,30 @@ typedef unsigned long long QWORD, *PQWORD;
 #define CONSOLE_DARKLIGHTBLUE 3
 #define CONSOLE_DARKLIGHTGREEN 2
 
-template <class VectorType>
-class vector
+#if (defined urmom)
+// function pointers for the ntdll structure
+namespace ntdllfp
 {
-	
+	using RtlImageNtHeader = PIMAGE_NT_HEADERS(__stdcall*)(PVOID);
+}
+
+// used for gaining access directly to ntdll functions from the ntdll
+struct ntdll
+{
+	ntdll()
+	{
+		HMODULE ntdll = (GetModuleHandleA("ntdll.dll") == NULL) ? LoadLibraryA("ntdll.dll") : GetModuleHandleA("ntdll.dll");
+		RtlImageNtHeader = (ntdllfp::RtlImageNtHeader)GetProcAddress(ntdll, "RtlImageNtHeader");
+	}
+
+	~ntdll() {};
+
+	ntdllfp::RtlImageNtHeader RtlImageNtHeader;
 };
+
+typedef ntdll* ntdll;
+#define ntdllfp ntdll
+#endif
 
 class Registers
 {
